@@ -3,188 +3,772 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>โปรแกรมการประเมินราคาทรัพย์สิน</title>
+<title>ระบบประเมินราคาทรัพย์สิน | Treasury Valuation Workspace</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#F3F6F2;--panel:#fff;--soft:#F7F9F6;--ink:#16211A;--muted:#64726A;--line:#E1E8E1;--forest:#1F6B48;--forest-dark:#12382A;--hero:linear-gradient(135deg,#12382A,#1F6B48);--brass:#C99A2E;--brass-light:#FBF2D9;--rust:#C0392B;--shadow:0 1px 2px rgba(20,40,30,.06),0 8px 24px rgba(20,40,30,.06);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0E1411;--panel:#17201B;--soft:#1C2721;--ink:#E7EEE9;--muted:#93A399;--line:#2A372F;--forest:#2F9468;--forest-dark:#0F3326;--hero:linear-gradient(135deg,#0F3326,#2A7D58);--brass:#E0B450;--brass-light:#2B2616;--rust:#E5675A;--shadow:0 1px 2px rgba(0,0,0,.4);color-scheme:dark;}}
-:root[data-theme="dark"]{--paper:#0E1411;--panel:#17201B;--soft:#1C2721;--ink:#E7EEE9;--muted:#93A399;--line:#2A372F;--forest:#2F9468;--forest-dark:#0F3326;--hero:linear-gradient(135deg,#0F3326,#2A7D58);--brass:#E0B450;--brass-light:#2B2616;--rust:#E5675A;--shadow:0 1px 2px rgba(0,0,0,.4);color-scheme:dark;}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
-body{margin:0;font-family:'IBM Plex Sans Thai','Sarabun',system-ui,sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--panel);z-index:11}
-.shell{display:flex;min-height:100vh}
-.side{width:290px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:24px 16px;position:sticky;top:0;height:100vh;overflow:auto}
-.logo{display:flex;gap:12px;align-items:center;margin-bottom:22px}.logo svg{width:42px;height:42px}.logo b{display:block;font-size:1.02rem}.logo small{color:var(--muted);font-size:.75rem}
-.grp{font-size:.72rem;color:var(--muted);font-weight:600;margin:20px 8px 8px}
-.tab-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;font-size:.9rem;font-weight:500;color:var(--ink);background:none;border:0;border-radius:12px;padding:10px 12px;cursor:pointer;transition:.15s}
-.tab-btn::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line);flex:none}
-.tab-btn:hover{background:var(--soft)}.tab-btn.active{background:var(--forest);color:#fff;box-shadow:var(--shadow)}.tab-btn.active::before{background:#FFE7A3}
-.main{flex:1;min-width:0;padding:28px clamp(16px,3vw,40px) 60px;max-width:1240px}
-.topbar{margin-bottom:18px}.topbar small{color:var(--brass);font-weight:600;font-size:.8rem}.topbar h1{margin:2px 0 0;font-size:1.6rem;letter-spacing:-.01em}
-.tab-panel{display:none}.tab-panel.active{display:block;animation:in .25s}@keyframes in{from{opacity:0;transform:translateY(6px)}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:var(--shadow)}
-.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:28px}
-h2.section-title{font-size:.8rem;margin:0 0 14px;color:var(--muted);font-weight:600}
-.side-select{display:flex;gap:4px;margin-bottom:18px;flex-wrap:wrap;background:var(--soft);padding:4px;border-radius:12px;width:fit-content}
-.side-select button{font:inherit;font-size:.88rem;font-weight:600;border:0;background:none;color:var(--muted);padding:7px 16px;border-radius:9px;cursor:pointer}
-.side-select button.active{background:var(--panel);color:var(--forest);box-shadow:var(--shadow)}
-.side-block{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
-.side-block h3{margin:0 0 12px;font-size:.92rem;font-weight:600}
-.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-bottom:12px}
-.field label{display:block;font-size:.76rem;color:var(--muted);margin-bottom:5px;font-weight:500}
-.field input,.field-select,.dt input,.dt select{width:100%;font:inherit;font-size:.92rem;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);transition:.15s}
-input:focus,select:focus{outline:0;border-color:var(--forest);box-shadow:0 0 0 3px color-mix(in srgb,var(--forest) 22%,transparent)}
-.result-headline{background:var(--hero);color:#fff;border-radius:18px;padding:22px;margin-bottom:16px;position:relative;overflow:hidden}
-.result-headline::after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.07)}
-.result-headline .label{font-size:.8rem;opacity:.8}.result-headline .value{font-size:2.3rem;font-weight:700;color:#FFE7A3;line-height:1.2;margin:2px 0}.result-headline .via{font-size:.78rem;opacity:.75}
-.result-headline.warn{background:linear-gradient(135deg,#8E2418,#C0392B)}.result-headline.warn .value{color:#fff}
-table.breakdown{width:100%;border-collapse:collapse;font-size:.85rem;margin-bottom:14px}
-.breakdown th,.breakdown td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right}.breakdown th:first-child,.breakdown td:first-child{text-align:left}
-.breakdown th{color:var(--muted);font-size:.74rem;font-weight:600}.breakdown tr.merge-row td{font-weight:700;background:var(--brass-light)}
-.note{font-size:.8rem;color:var(--muted);line-height:1.65;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
-.note.warn-text{color:var(--rust);font-weight:600;border:0;padding-top:0}.note.ok-text{color:var(--forest);font-weight:600;border:0;padding-top:0}
-.carry-btn{font:inherit;font-size:.86rem;font-weight:600;background:var(--brass);color:#2b2107;border:0;padding:10px 18px;border-radius:12px;cursor:pointer;margin-top:8px;transition:.15s}.carry-btn:hover{filter:brightness(.93);transform:translateY(-1px)}
-.final-price{text-align:center;padding:22px;background:var(--hero);border-radius:18px;margin-bottom:14px;color:#fff}.final-price .amount{font-size:2.4rem;font-weight:700;color:#FFE7A3}.final-price .per{font-size:.85rem;opacity:.8}
-.stat-line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.88rem}.stat-line span:first-child{color:var(--muted)}.stat-line span:last-child{font-weight:600;text-align:right}
-.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;margin-bottom:12px}
-.dt{border-collapse:collapse;font-size:.82rem;min-width:100%}
-.dt th{background:var(--soft);color:var(--muted);font-weight:600;font-size:.72rem;padding:10px 8px;min-width:84px;text-align:center}
-.dt td{padding:5px 4px;border-top:1px solid var(--line);white-space:nowrap}
-.dt td.o{text-align:right;padding:5px 10px;background:var(--soft)}.dt th.o{background:var(--brass-light);color:var(--ink)}.dt td.hi{font-weight:700;color:var(--forest)}
-.dt input,.dt select{min-width:84px;padding:7px 8px;font-size:.84rem}.dt select{min-width:180px}
-.x{border:0;background:none;color:var(--rust);cursor:pointer;font-size:1rem;padding:4px 8px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}
-.kpi{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px 16px}.kpi span{display:block;font-size:.74rem;color:var(--muted)}.kpi b{font-size:1.3rem}
-.kpi.hi{background:var(--hero);color:#fff;border:0}.kpi.hi span{color:rgba(255,255,255,.8)}.kpi.hi b{color:#FFE7A3}
-.lead{color:var(--muted);font-size:.86rem;line-height:1.6;margin:0 0 16px}
-footer.foot{margin-top:28px;font-size:.76rem;color:var(--muted);text-align:center}
-@media(max-width:900px){.shell{flex-direction:column}.side{width:auto;height:auto;top:env(safe-area-inset-top,0px);z-index:10;display:flex;gap:6px;overflow-x:auto;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);align-items:center}.logo,.grp{display:none}.tab-btn{width:auto;white-space:nowrap;flex:none}.grid{grid-template-columns:1fr}.main{padding-top:18px}.card{padding:18px}}
-@media(max-width:560px){.two-col,.field-row{grid-template-columns:1fr}}
-.topbar{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}.exp{display:flex;gap:8px}.exp[hidden]{display:none}
-.ex{font:inherit;font-size:.84rem;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 16px;border-radius:12px;cursor:pointer;transition:.15s}.ex:hover{border-color:var(--forest);color:var(--forest)}.ex:disabled{opacity:.5;cursor:wait}
-#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--forest-dark);color:#fff;padding:10px 18px;border-radius:12px;font-size:.85rem;display:none;z-index:20}
-details.exp{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-size:.84rem;line-height:1.75}details.exp summary{cursor:pointer;font-weight:600}details.exp ul{margin:8px 0 0;padding-left:20px;color:var(--muted)}details.exp b{color:var(--ink)}
-#s12{width:100%;height:auto;display:block;touch-action:none;background:var(--soft);border:1px solid var(--line);border-radius:16px;user-select:none}#s12 circle{cursor:grab}#s12 circle:active{cursor:grabbing}
-label.ck{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px dashed var(--line);cursor:pointer;font-size:.88rem}label.ck small{margin-left:auto;color:var(--muted);white-space:nowrap}label.ck input{width:18px;height:18px;accent-color:var(--forest);flex:none}
+:root {
+  --bg: #F4F6F5;
+  --surface: #FFFFFF;
+  --surface-2: #F8FAF9;
+  --surface-3: #EEF3F0;
+  --ink: #111C17;
+  --ink-soft: #4A5A52;
+  --muted: #6C7D74;
+  --border: #E2E8E5;
+  --primary: #145338;
+  --primary-light: #1D6F4C;
+  --primary-tint: #E7F3ED;
+  --accent: #C8921E;
+  --accent-tint: #FDF6E3;
+  --danger: #C0392B;
+  --danger-tint: #FDEDEC;
+  --hero-grad: linear-gradient(135deg, #0D3B27 0%, #186443 100%);
+  --shadow-xs: 0 1px 2px rgba(17, 28, 23, 0.04);
+  --shadow-sm: 0 4px 12px rgba(17, 28, 23, 0.05);
+  --shadow-md: 0 10px 30px rgba(17, 28, 23, 0.08);
+  --radius-xl: 22px;
+  --radius-lg: 16px;
+  --radius-md: 11px;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0A0F0D;
+  --surface: #121A17;
+  --surface-2: #17211D;
+  --surface-3: #1E2B26;
+  --ink: #E9F0EC;
+  --ink-soft: #B4C4BC;
+  --muted: #84968D;
+  --border: #23312B;
+  --primary: #2B9366;
+  --primary-light: #36AD79;
+  --primary-tint: #162B22;
+  --accent: #E2B346;
+  --accent-tint: #292212;
+  --danger: #E76F63;
+  --danger-tint: #2B1513;
+  --hero-grad: linear-gradient(135deg, #0A291C 0%, #1A6243 100%);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: 'IBM Plex Sans Thai', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.55;
+}
+
+/* ================= TOP NAVIGATION SHELL ================= */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-top {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 12px clamp(16px, 3vw, 32px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--hero-grad);
+  display: grid;
+  place-items: center;
+  color: #FFE7A3;
+  box-shadow: var(--shadow-xs);
+  flex: none;
+}
+.brand-text b { display: block; font-size: 0.96rem; letter-spacing: -0.01em; }
+.brand-text span { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 500; }
+
+/* Primary Category Bar */
+.cat-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface-2);
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  overflow-x: auto;
+}
+.cat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 0;
+  padding: 8px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+.cat-btn svg { width: 16px; height: 16px; opacity: 0.75; }
+.cat-btn:hover { color: var(--ink); background: var(--surface-3); }
+.cat-btn.active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: var(--shadow-xs);
+}
+.cat-btn.active svg { opacity: 1; color: var(--primary); }
+
+/* Header Utilities */
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.search-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 7px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.search-trigger:hover { border-color: var(--primary); color: var(--ink); }
+.kbd {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: 0.15s;
+}
+.icon-btn:hover { border-color: var(--primary); color: var(--primary); }
+.icon-btn:disabled { opacity: 0.5; cursor: wait; }
+
+/* Sub-Navigation Pill Strip */
+.sub-nav-wrap {
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+}
+.sub-nav {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 8px clamp(16px, 3vw, 32px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+}
+.sub-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 6px 14px;
+  border-radius: 99px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: 0.15s;
+}
+.sub-pill:hover { background: var(--surface-3); color: var(--ink); }
+.sub-pill.active {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--primary) 30%, transparent);
+}
+.pill-tag {
+  font-size: 0.68rem;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: var(--surface-3);
+  color: var(--muted);
+  font-weight: 600;
+}
+.sub-pill.active .pill-tag {
+  background: rgba(255, 255, 255, 0.2);
+  color: #FFE7A3;
+}
+
+/* ================= MAIN CONTAINER ================= */
+.container {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 24px clamp(16px, 3vw, 32px) 64px;
+}
+
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.page-head small {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+}
+.page-head h1 {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.export-group { display: flex; gap: 8px; }
+
+/* Workspace Split Grid */
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: rise 0.22s ease; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 1.18fr 0.82fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.panel-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.sticky-col {
+  position: sticky;
+  top: 126px;
+}
+
+.sec-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 14px;
+}
+.sec-label::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Form Groups */
+.form-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px 8px;
+  margin-bottom: 14px;
+  transition: border-color 0.15s;
+}
+.form-card:focus-within { border-color: var(--primary); }
+.form-card h3 {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--primary);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin-bottom: 12px; }
+.row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+.row-4 { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+
+.field { margin-bottom: 4px; }
+.field label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin-bottom: 5px;
+}
+.field input, .field select, .dt input, .dt select {
+  width: 100%;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 500;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  transition: 0.15s;
+}
+input:focus, select:focus {
+  outline: 0;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+input:disabled {
+  background: var(--surface-3);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+/* Segmented Control */
+.seg-bar {
+  display: inline-flex;
+  gap: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 4px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.seg-bar button {
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  padding: 7px 15px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.seg-bar button.active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: var(--shadow-xs);
+}
+
+/* Hero Metric Card */
+.metric-hero {
+  background: var(--hero-grad);
+  color: #fff;
+  border-radius: 18px;
+  padding: 22px 24px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+.metric-hero::after {
+  content: "";
+  position: absolute;
+  right: -30px;
+  bottom: -30px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+}
+.metric-hero .m-lbl { font-size: 0.8rem; opacity: 0.85; font-weight: 500; }
+.metric-hero .m-val {
+  font-size: 2.4rem;
+  font-weight: 700;
+  color: #FFE7A3;
+  line-height: 1.15;
+  margin: 4px 0;
+  letter-spacing: -0.02em;
+}
+.metric-hero .m-sub { font-size: 0.8rem; opacity: 0.82; }
+.metric-hero.warn { background: linear-gradient(135deg, #8E2418, #C0392B); }
+.metric-hero.warn .m-val { color: #fff; }
+
+/* Key-Value List */
+.kv-list { display: flex; flex-direction: column; }
+.kv-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+.kv-row span:first-child { color: var(--ink-soft); }
+.kv-row span:last-child { font-weight: 600; text-align: right; }
+.kv-highlight {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--accent-tint);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-bottom: none;
+}
+.kv-highlight span:last-child { font-size: 1.15rem; font-weight: 700; color: var(--primary); }
+
+/* Tables */
+table.clean-tbl { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-bottom: 14px; }
+.clean-tbl th, .clean-tbl td { padding: 10px; border-bottom: 1px solid var(--border); text-align: right; }
+.clean-tbl th:first-child, .clean-tbl td:first-child { text-align: left; }
+.clean-tbl th { background: var(--surface-2); color: var(--muted); font-size: 0.74rem; font-weight: 700; }
+.clean-tbl tr.row-accent td { background: var(--accent-tint); font-weight: 700; color: var(--primary); }
+
+.tbl-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; margin-bottom: 14px; }
+.dt { border-collapse: collapse; font-size: 0.82rem; min-width: 100%; }
+.dt th { background: var(--surface-2); color: var(--muted); font-weight: 700; font-size: 0.73rem; padding: 11px 8px; min-width: 86px; text-align: center; border-bottom: 1px solid var(--border); }
+.dt td { padding: 6px 5px; border-top: 1px solid var(--border); white-space: nowrap; }
+.dt td.o { text-align: right; padding: 6px 10px; background: var(--surface-2); }
+.dt th.o { background: var(--accent-tint); color: var(--ink); }
+.dt td.hi { font-weight: 700; color: var(--primary); }
+.dt input, .dt select { min-width: 86px; padding: 7px 9px; font-size: 0.84rem; }
+.dt select { min-width: 185px; }
+.del-row { border: 0; background: none; color: var(--danger); cursor: pointer; font-size: 1rem; padding: 4px 8px; border-radius: 6px; }
+.del-row:hover { background: var(--danger-tint); }
+
+/* Action Buttons */
+.btn-accent {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: var(--accent);
+  color: #241903;
+  border: 0;
+  padding: 10px 18px;
+  border-radius: 11px;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: 0.15s;
+}
+.btn-accent:hover { filter: brightness(0.95); transform: translateY(-1px); }
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: var(--primary);
+  color: #fff;
+  border: 0;
+  padding: 10px 18px;
+  border-radius: 11px;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: 0.15s;
+}
+.btn-primary:hover { background: var(--primary-light); }
+
+/* KPI Strip */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin: 16px 0; }
+.kpi-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 15px; padding: 14px 18px; }
+.kpi-card span { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+.kpi-card b { font-size: 1.32rem; font-weight: 700; }
+.kpi-card.hero { background: var(--hero-grad); color: #fff; border: 0; }
+.kpi-card.hero span { color: rgba(255, 255, 255, 0.82); }
+.kpi-card.hero b { color: #FFE7A3; }
+
+/* Callouts & Disclosures */
+.lead-txt { color: var(--ink-soft); font-size: 0.88rem; margin: 0 0 18px; }
+.formula-note {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.65;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+.alert-banner {
+  padding: 11px 14px;
+  border-radius: 11px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-top: 12px;
+}
+.alert-banner.warn { background: var(--danger-tint); color: var(--danger); }
+.alert-banner.ok { background: var(--primary-tint); color: var(--primary); }
+
+details.rule-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 13px 18px;
+  margin-bottom: 18px;
+  font-size: 0.84rem;
+  line-height: 1.75;
+}
+details.rule-box summary { cursor: pointer; font-weight: 700; color: var(--primary); }
+details.rule-box ul { margin: 8px 0 0; padding-left: 20px; color: var(--ink-soft); }
+
+#s12 {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: none;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  user-select: none;
+}
+#s12 circle { cursor: grab; }
+#s12 circle:active { cursor: grabbing; }
+
+/* Command Palette Modal (Ctrl+K) */
+.cmd-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  place-items: start center;
+  padding-top: 12vh;
+}
+.cmd-backdrop.open { display: grid; }
+.cmd-modal {
+  width: min(540px, 92vw);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+.cmd-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.cmd-input-wrap input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 0.96rem;
+  color: var(--ink);
+  outline: 0;
+}
+.cmd-list { max-height: 340px; overflow-y: auto; padding: 8px; }
+.cmd-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: 0.88rem;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.cmd-item:hover { background: var(--primary-tint); color: var(--primary); }
+.cmd-item small { color: var(--muted); font-size: 0.75rem; }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  background: var(--primary);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 12px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  display: none;
+  z-index: 90;
+}
+
+footer.foot { margin-top: 32px; font-size: 0.78rem; color: var(--muted); text-align: center; }
+
+@media (max-width: 960px) {
+  .workspace-grid { grid-template-columns: 1fr; }
+  .sticky-col { position: static; }
+  .header-top { flex-wrap: wrap; }
+  .cat-nav { order: 3; width: 100%; }
+}
+@media (max-width: 600px) {
+  .row-2, .row-3, .row-4 { grid-template-columns: 1fr; }
+  .panel-box { padding: 18px; }
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
-<div class="shell"><aside class="side">
-<div class="logo"><svg viewBox="0 0 42 42"><rect width="42" height="42" rx="12" fill="#1F6B48"/><circle cx="21" cy="21" r="12" fill="none" stroke="#FFE7A3" stroke-width="1.5"/><path d="M21 7v28M7 21h28" stroke="#FFE7A3" stroke-width="1.5"/><circle cx="21" cy="21" r="3" fill="#FFE7A3"/></svg><div><b>โปรแกรมการประเมินราคาทรัพย์สิน</b><small>Property Valuation Suite</small></div></div>
-<div class="grp">หมวดคำนวณราคาแปลงที่ดิน</div>
-<button class="tab-btn" data-tab="tab1" data-cat="คำนวณราคาแปลงที่ดิน">คำนวณราคา (ถนนหลายด้าน)</button>
-<button class="tab-btn" data-tab="tab2" data-cat="คำนวณราคาแปลงที่ดิน">คำนวณราคา (ถนนผ่ากลาง)</button>
-<button class="tab-btn" data-tab="tab3" data-cat="คำนวณราคาแปลงที่ดิน">โปรแกรมคำนวณราคาประเมิน</button>
-<button class="tab-btn" data-tab="tab4" data-cat="คำนวณราคาแปลงที่ดิน">คำนวณเนื้อที่แปลงกับทะเบียน</button>
-<div class="grp">หมวดที่ราชพัสดุและบัญชีแนบท้าย</div>
-<button class="tab-btn" data-tab="tab5" data-cat="ที่ราชพัสดุและบัญชีแนบท้าย">ที่ดินจากบัญชีแนบท้าย</button>
-<button class="tab-btn" data-tab="tab6" data-cat="ที่ราชพัสดุและบัญชีแนบท้าย">ที่ราชพัสดุแปลงใหญ่</button>
-<div class="grp">หมวดหลักเกณฑ์ตามคู่มือกรมธนารักษ์</div>
-<button class="tab-btn" data-tab="tab7" data-cat="หลักเกณฑ์ตามคู่มือกรมธนารักษ์">ค่าตัวคูณความลึก และการปัดเศษ</button>
-<button class="tab-btn" data-tab="tab8" data-cat="หลักเกณฑ์ตามคู่มือกรมธนารักษ์">รูปแปลง และข้อจำกัดการใช้ประโยชน์</button>
-<button class="tab-btn" data-tab="tab9" data-cat="หลักเกณฑ์ตามคู่มือกรมธนารักษ์">ติดถนนหลายด้าน (ข้อ 6-7)</button>
-<button class="tab-btn" data-tab="tab10" data-cat="หลักเกณฑ์ตามคู่มือกรมธนารักษ์">ถนนสองเส้นตัดผ่านแปลง (ข้อ 8)</button>
-<button class="tab-btn" data-tab="tab11" data-cat="หลักเกณฑ์ตามคู่มือกรมธนารักษ์">ใช้ประโยชน์ร่วมกันหลายแปลง (ข้อ 9)</button>
-<button class="tab-btn" data-tab="tab12" data-cat="หลักเกณฑ์ตามคู่มือกรมธนารักษ์">จำลองการวัดความลึกแปลง (ข้อ 1)</button>
-<div class="grp">หมวดคู่มือการประเมินราคาทรัพย์สิน</div>
-<button class="tab-btn" data-tab="tab14" data-cat="คู่มือการประเมินราคาทรัพย์สิน">สรุปบทเรียนสำหรับผู้เริ่มงาน (บทที่ 1-6)</button>
-<button class="tab-btn" data-tab="tab13" data-cat="คู่มือการประเมินราคาทรัพย์สิน">ขั้นตอนตามคู่มือ (บทที่ 1-6)</button>
-</aside><main class="main"><div class="topbar"><div><small id="pageCat"></small><h1 id="pageTitle"></h1></div><div class="exp" id="exp"><button class="ex" id="ex-pdf" type="button">ส่งออก PDF</button><button class="ex" id="ex-xlsx" type="button">ส่งออก Excel</button></div></div><div id="toast"></div>
 
-  <!-- ================= TAB 1: ถนนหลายด้าน ================= -->
-  <section class="tab-panel active card" id="tab1">
-    <div class="grid">
-      <div>
-        <h2 class="section-title">ข้อมูลถนนแต่ละด้าน</h2>
+<!-- ================= COMMAND PALETTE (CTRL+K) ================= -->
+<div class="cmd-backdrop" id="cmdBackdrop">
+  <div class="cmd-modal">
+    <div class="cmd-input-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" id="cmdInput" placeholder="พิมพ์ชื่อเครื่องมือ, สิ่งปลูกสร้าง, ข้อหลักเกณฑ์ (1-14), หรือมาตรา...">
+    </div>
+    <div class="cmd-list" id="cmdList"></div>
+  </div>
+</div>
 
-        <div class="side-select" id="sideSelect">
-          <button data-n="1" class="active">1 ด้าน</button>
-          <button data-n="2">2 ด้าน</button>
-          <button data-n="3">3 ด้าน</button>
-          <button data-n="4">4 ด้าน</button>
-        </div>
-
-        <div id="sideBlocks"></div>
+<!-- ================= TOP NAVIGATION HEADER ================= -->
+<header class="app-header">
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-badge">
+        <svg width="22" height="22" viewBox="0 0 42 42">
+          <circle cx="21" cy="21" r="14" fill="none" stroke="currentColor" stroke-width="2.2"/>
+          <path d="M21 5v32M5 21h32" stroke="currentColor" stroke-width="2.2"/>
+          <circle cx="21" cy="21" r="4" fill="currentColor"/>
+        </svg>
       </div>
-
-      <div>
-        <h2 class="section-title">ผลการคำนวณ</h2>
-        <div class="result-headline">
-          <div class="label">ราคาประเมินสุดท้าย (บาท/ตร.ว.)</div>
-          <div class="value" id="t1-final">-</div>
-          <div class="via" id="t1-via"></div>
-        </div>
-
-        <table class="breakdown" id="t1-table"></table>
-
-        <button class="carry-btn" id="t1-carry">ส่งค่านี้ไปที่ "โปรแกรมคำนวณราคาประเมิน"</button>
-
-        <div class="note">
-          วิธีเส้น: ราคา = มูลค่าถนน × ค่าตัวคูณตามระยะความลึก (ปัดเศษแบบ MROUND ตามช่วงราคา)<br>
-          วิธีปัจจัยอิทธิพล (2 ด้านขึ้นไป): แต่ละด้านนำสัดส่วนมูลค่าถนนของตนไปคูณความลึก แล้วหาค่าตัวคูณ, นำมาเฉลี่ยกับมูลค่ารวม แล้วปัดเศษ — ราคาสุดท้าย = ค่าสูงสุดระหว่างวิธีเส้นของแต่ละด้านกับวิธีปัจจัยอิทธิพล
-        </div>
+      <div class="brand-text">
+        <b>ระบบประเมินราคาทรัพย์สิน</b>
+        <span>Treasury Property Valuation Suite</span>
       </div>
     </div>
-  </section>
 
-  <!-- ================= TAB 2: ถนนผ่ากลาง ================= -->
-  <section class="tab-panel card" id="tab2">
-    <div class="grid">
-      <div>
-        <h2 class="section-title">ข้อมูลถนนที่ผ่ากลางแปลง</h2>
+    <!-- 4 Primary Categories -->
+    <nav class="cat-nav" id="catNav">
+      <button class="cat-btn active" data-group="calc">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8M8 14h4M8 18h4M16 14v4"/></svg>
+        คำนวณราคาประเมิน
+      </button>
+      <button class="cat-btn" data-group="gis">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+        ที่ราชพัสดุ & ตรวจพื้นที่
+      </button>
+      <button class="cat-btn" data-group="rules">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+        หลักเกณฑ์ (530/2566)
+      </button>
+      <button class="cat-btn" data-group="law">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        คลังความรู้ & กฎหมาย
+      </button>
+    </nav>
 
-        <div id="t2-sideBlocks"></div>
-
-        <button class="carry-btn" id="t2-addSide" type="button" style="background:var(--forest); color:#fff;">+ เพิ่มด้าน</button>
-      </div>
-
-      <div>
-        <h2 class="section-title">ผลการคำนวณ</h2>
-        <div class="result-headline">
-          <div class="label">ราคาประเมินสุดท้าย (บาท/ตร.ว.)</div>
-          <div class="value" id="t2-final">-</div>
-        </div>
-        <table class="breakdown" id="t2-table"></table>
-        <button class="carry-btn" id="t2-carry">ส่งค่านี้ไปที่ "โปรแกรมคำนวณราคาประเมิน"</button>
-        <div class="note">
-          ราคาแต่ละด้าน = มูลค่าถนน (ราคาหน่วย) × ค่าตัวคูณ (ตามระยะความลึกแปลง เทียบกับความลึกมาตรฐานของด้านนั้น ๆ)<br>
-          ราคาประเมินสุดท้าย = ค่าเฉลี่ยของราคาทุกด้าน แล้วปัดเศษแบบ MROUND (รองรับตั้งแต่ 2 ด้านขึ้นไป)
-        </div>
-      </div>
+    <div class="header-tools">
+      <button class="search-trigger" id="openCmd" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>ค้นหาด่วน</span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      <button class="icon-btn" id="thm" type="button" title="สลับโหมดสี">🌙</button>
     </div>
-  </section>
+  </div>
+
+  <!-- Sub-navigation Pills -->
+  <div class="sub-nav-wrap">
+    <div class="sub-nav" id="subNav"></div>
+  </div>
+</header>
+
+<!-- ================= WORKSPACE BODY ================= -->
+<main class="container">
+  <div class="page-head">
+    <div>
+      <small id="pageCat">คำนวณราคาประเมิน</small>
+      <h1 id="pageTitle">คำนวณราคาประเมินรายแปลง</h1>
+    </div>
+    <div class="export-group" id="exp">
+      <button class="icon-btn" id="ex-pdf" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        ส่งออก PDF
+      </button>
+      <button class="icon-btn" id="ex-xlsx" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        ส่งออก Excel
+      </button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
 
   <!-- ================= TAB 3: โปรแกรมคำนวณราคาประเมิน ================= -->
-  <section class="tab-panel card" id="tab3">
-    <div class="grid">
-      <div>
-        <h2 class="section-title">ข้อมูลแปลงที่ดิน</h2>
-
-        <div class="side-block">
-          <h3>เนื้อที่</h3>
-          <div class="two-col">
+  <section class="tab-panel active" id="tab3">
+    <div class="workspace-grid">
+      <div class="panel-box">
+        <h2 class="sec-label">1. ข้อมูลเนื้อที่ดิน</h2>
+        <div class="form-card">
+          <div class="row-3">
             <div class="field"><label>ไร่</label><input type="number" id="t3-rai" value="1" step="any"></div>
             <div class="field"><label>งาน</label><input type="number" id="t3-ngan" value="0" step="any"></div>
             <div class="field"><label>ตารางวา</label><input type="number" id="t3-wa" value="13.6" step="any"></div>
           </div>
         </div>
 
-        <div class="side-block">
-          <h3>เงื่อนไขการคำนวณราคาประเมิน</h3>
-          <div class="field-row">
+        <h2 class="sec-label" style="margin-top:20px;">2. เงื่อนไขการคำนวณราคาประเมิน</h2>
+        <div class="form-card">
+          <div class="row-2">
             <div class="field"><label>มูลค่าถนน (บาท/ตร.ว.)</label><input type="number" id="t3-road" value="1000" step="any"></div>
             <div class="field"><label>ความลึกมาตรฐาน (ม.)</label><input type="number" id="t3-std" value="60" step="any"></div>
           </div>
-          <div class="field-row">
+          <div class="row-2">
             <div class="field"><label>ความลึกแปลงที่ดิน (ม.)</label><input type="number" id="t3-depth" value="136" step="any"></div>
             <div class="field">
               <label>ประเภทรูปแปลง</label>
-              <select class="field-select" id="t3-shape">
+              <select id="t3-shape">
                 <option value="ที่ดินหน่วยนอกเหนือ">ที่ดินหน่วยนอกเหนือ (ไม่มีทางเข้าออก)</option>
                 <option value="แปลงที่ดินใช้ประโยชน์เป็นทาง" selected>แปลงที่ดินใช้ประโยชน์เป็นทาง</option>
                 <option value="รูปแปลงขนมเปียกปูน">รูปแปลงขนมเปียกปูน</option>
@@ -196,42 +780,203 @@ label.ck{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:
               </select>
             </div>
           </div>
-          <div class="field-row">
+          <div class="row-2">
             <div class="field"><label>ราคาประเมินหน่วยที่ดินนอกเหนือ (บาท/ตร.ว.)</label><input type="number" id="t3-outer" value="100" step="any"></div>
             <div class="field"></div>
           </div>
         </div>
       </div>
 
-      <div>
-        <h2 class="section-title">สรุปราคาประเมิน</h2>
-        <div class="final-price">
-          <div class="amount" id="t3-final">-</div>
-          <div class="per">บาท / ตร.ว.</div>
+      <div class="panel-box sticky-col">
+        <h2 class="sec-label">สรุปผลการคำนวณ</h2>
+        <div class="metric-hero">
+          <div class="m-lbl">ราคาประเมินสุทธิต่อหน่วย</div>
+          <div class="m-val" id="t3-final">-</div>
+          <div class="m-sub">บาท / ตารางวา</div>
         </div>
-        <div class="stat-line"><span>เนื้อที่ดินรวม</span><span id="t3-area">-</span></div>
-        <div class="stat-line"><span>ปรับลดตามรูปแปลง</span><span id="t3-shapefactor">-</span></div>
-        <div class="stat-line"><span>ระยะความลึก (tier)</span><span id="t3-tier">-</span></div>
-        <div class="stat-line"><span>ปรับลดระยะความลึก</span><span id="t3-depthfactor">-</span></div>
-        <div class="stat-line"><span>ราคาตาดีต่ำสุด (floor)</span><span id="t3-floor">-</span></div>
-        <div class="stat-line"><span>ราคาก่อนปัดเศษ</span><span id="t3-preround">-</span></div>
-        <div class="stat-line" style="border-bottom:none; padding-top:14px;"><span><strong>ราคาประเมินทั้งแปลง</strong></span><span id="t3-total" style="font-size:1.05rem;">-</span></div>
-        <div class="note">
-          ที่ดินหน่วยนอกเหนือ: ใช้ราคาที่กำหนดตรง ๆ (ไม่คิดถนน)<br>
-          แปลงที่ดินใช้ประโยชน์เป็นทาง: ราคา = มูลค่าถนน × ปรับลดรูปแปลง (ไม่คิดระยะความลึก)<br>
-          รูปแปลงอื่น ๆ: ราคา = มูลค่าถนน × ปรับลดระยะความลึก × ปรับลดรูปแปลง แต่ไม่ต่ำกว่าราคาตาดีต่ำสุด (ราคาหน่วยที่ดินนอกเหนือ × 1.3) และไม่เกินมูลค่าถนน
+        <div class="kv-list">
+          <div class="kv-row"><span>เนื้อที่ดินรวม</span><span id="t3-area">-</span></div>
+          <div class="kv-row"><span>ปรับลดตามรูปแปลง</span><span id="t3-shapefactor">-</span></div>
+          <div class="kv-row"><span>ระยะความลึก (Tier)</span><span id="t3-tier">-</span></div>
+          <div class="kv-row"><span>ปรับลดระยะความลึก</span><span id="t3-depthfactor">-</span></div>
+          <div class="kv-row"><span>ราคาตาดีต่ำสุด (Floor)</span><span id="t3-floor">-</span></div>
+          <div class="kv-row"><span>ราคาก่อนปัดเศษ</span><span id="t3-preround">-</span></div>
+          <div class="kv-row kv-highlight"><span><strong>ราคาประเมินทั้งแปลง</strong></span><span id="t3-total">-</span></div>
+        </div>
+        <div class="formula-note">
+          • ที่ดินหน่วยนอกเหนือ: ใช้ราคาที่กำหนดตรง ๆ (ไม่คิดถนน)<br>
+          • แปลงใช้ประโยชน์เป็นทาง: มูลค่าถนน × ปรับลดรูปแปลง (ไม่คิดระยะความลึก)<br>
+          • รูปแปลงอื่น ๆ: มูลค่าถนน × ปรับลดความลึก × ปรับลดรูปแปลง (ไม่ต่ำกว่า Floor และไม่เกินมูลค่าถนน)
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ================= TAB 4 : เนื้อที่แปลงกับทะเบียน ================= -->
-  <section class="tab-panel card" id="tab4">
-    <div class="grid">
-      <div>
-        <h2 class="section-title">เนื้อที่จากทะเบียน (โฉนด)</h2>
-        <div class="side-block">
-          <div class="two-col">
+  <!-- ================= TAB 17: คำนวณราคาสิ่งปลูกสร้าง & ค่าเสื่อม ================= -->
+  <section class="tab-panel" id="tab17">
+    <div class="workspace-grid">
+      <div class="panel-box">
+        <h2 class="sec-label">1. ประเภทสิ่งปลูกสร้างและราคาต่อตารางเมตร</h2>
+        <div class="form-card">
+          <div class="field" style="margin-bottom:12px;">
+            <label>ประเภทสิ่งปลูกสร้างตามบัญชีมาตรฐาน (กรมธนารักษ์)</label>
+            <select id="t17-type"></select>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>ราคาประเมินตามบัญชี (บาท/ตร.ม.)</label><input type="number" id="t17-unit" value="8100" step="any"></div>
+            <div class="field"><label>พื้นที่ใช้สอยรวม (ตร.ม.)</label><input type="number" id="t17-area" value="150" step="any"></div>
+          </div>
+        </div>
+
+        <h2 class="sec-label" style="margin-top:20px;">2. สภาพสิ่งปลูกสร้างและอัตราค่าเสื่อมราคา</h2>
+        <div class="form-card">
+          <div class="row-2">
+            <div class="field">
+              <label>สถานะการก่อสร้าง</label>
+              <select id="t17-status">
+                <option value="done" selected>ก่อสร้างแล้วเสร็จ (หักค่าเสื่อมตามอายุ)</option>
+                <option value="wip">ยังก่อสร้างไม่แล้วเสร็จ (คิดตาม % งานเสร็จ)</option>
+              </select>
+            </div>
+            <div class="field" id="t17-struct-wrap">
+              <label>ลักษณะโครงสร้างหลัก</label>
+              <select id="t17-struct">
+                <option value="brick" selected>ตึก / คอนกรีตเสริมเหล็ก (เสื่อมสูงสุด 50%)</option>
+                <option value="half">ครึ่งตึกครึ่งไม้ (เสื่อมสูงสุด 75%)</option>
+                <option value="wood">ไม้ (เสื่อมสูงสุด 85%)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2" id="t17-age-row">
+            <div class="field"><label>อายุสิ่งปลูกสร้าง (ปี)</label><input type="number" id="t17-age" value="10" min="0" step="1"></div>
+            <div class="field"><label>หมายเหตุ / เลขที่บ้าน (ถ้ามี)</label><input type="text" id="t17-note" placeholder="เช่น บ้านเลขที่ 99/1"></div>
+          </div>
+
+          <div class="row-2" id="t17-wip-row" style="display:none;">
+            <div class="field"><label>ปริมาณงานที่ก่อสร้างแล้วเสร็จ (%)</label><input type="number" id="t17-wip-pct" value="65" min="1" max="100" step="any"></div>
+            <div class="field"><label>เกณฑ์คู่มือบทที่ 3</label><input type="text" value="ไม่ต้องหักค่าเสื่อมราคา" disabled></div>
+          </div>
+        </div>
+
+        <h2 class="sec-label" style="margin-top:20px;">ตารางเกณฑ์อัตราค่าเสื่อมราคาสิ่งปลูกสร้าง (กรมธนารักษ์)</h2>
+        <div class="tbl-scroll">
+          <table class="clean-tbl" id="t17-dep-tbl" style="margin-bottom:0;"></table>
+        </div>
+      </div>
+
+      <div class="panel-box sticky-col">
+        <h2 class="sec-label">สรุปราคาประเมินสิ่งปลูกสร้าง</h2>
+        <div class="metric-hero">
+          <div class="m-lbl">ราคาประเมินสิ่งปลูกสร้างสุทธิ</div>
+          <div class="m-val" id="t17-final">-</div>
+          <div class="m-sub" id="t17-sub">บาท (หลังหักค่าเสื่อมราคา)</div>
+        </div>
+        <div class="kv-list">
+          <div class="kv-row"><span>ราคาประเมินใหม่ (ก่อนหักค่าเสื่อม)</span><span id="t17-gross">-</span></div>
+          <div class="kv-row"><span>ราคาเฉลี่ยสุทธิต่อ ตร.ม.</span><span id="t17-net-sqm">-</span></div>
+          <div class="kv-row"><span id="t17-adj-lbl">อัตราค่าเสื่อมราคา</span><span id="t17-adj-pct">-</span></div>
+          <div class="kv-row"><span id="t17-amt-lbl">จำนวนเงินค่าเสื่อมราคา</span><span id="t17-adj-amt">-</span></div>
+          <div class="kv-row kv-highlight"><span><strong>ราคาประเมินสุทธิทั้งหลัง</strong></span><span id="t17-total">-</span></div>
+        </div>
+        <div class="formula-note">
+          • <b>อาคารก่อสร้างแล้วเสร็จ:</b> ราคาใหม่ = พื้นที่ (ตร.ม.) × ราคาตามบัญชี · หักค่าเสื่อมราคาตามประเภทโครงสร้างและอายุโรงเรือน (คงเหลือมูลค่าซากขั้นต่ำ 50% / 25% / 15%)<br>
+          • <b>อาคารยังก่อสร้างไม่แล้วเสร็จ:</b> ราคาประเมิน = พื้นที่ × ราคาตามบัญชี × ร้อยละงานที่แล้วเสร็จ (ไม่ต้องหักค่าเสื่อมราคา ตามคู่มือบทที่ 3)
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 1: ถนนหลายด้าน ================= -->
+  <section class="tab-panel" id="tab1">
+    <div class="workspace-grid">
+      <div class="panel-box">
+        <h2 class="sec-label">จำนวนด้านที่ติดถนน</h2>
+        <div class="seg-bar" id="sideSelect">
+          <button data-n="1" class="active">1 ด้าน</button>
+          <button data-n="2">2 ด้าน</button>
+          <button data-n="3">3 ด้าน</button>
+          <button data-n="4">4 ด้าน</button>
+        </div>
+        <div id="sideBlocks"></div>
+      </div>
+
+      <div class="panel-box sticky-col">
+        <h2 class="sec-label">ผลการคำนวณ</h2>
+        <div class="metric-hero">
+          <div class="m-lbl">ราคาประเมินสุดท้าย (บาท/ตร.ว.)</div>
+          <div class="m-val" id="t1-final">-</div>
+          <div class="m-sub" id="t1-via"></div>
+        </div>
+        <table class="clean-tbl" id="t1-table"></table>
+        <button class="btn-accent" id="t1-carry">ส่งค่านี้ไปคำนวณราคาประเมินรายแปลง →</button>
+        <div class="formula-note">
+          วิธีเส้น: มูลค่าถนน × ค่าตัวคูณตามความลึก (ปัดเศษ MROUND)<br>
+          วิธีปัจจัยอิทธิพล (2 ด้านขึ้นไป): นำสัดส่วนมูลค่าถนนคูณความลึก หาค่าตัวคูณ เฉลี่ยกับมูลค่ารวมแล้วปัดเศษ — ใช้ค่าสูงสุดระหว่างวิธีเส้นกับวิธีปัจจัยอิทธิพล
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 2: ถนนผ่ากลาง ================= -->
+  <section class="tab-panel" id="tab2">
+    <div class="workspace-grid">
+      <div class="panel-box">
+        <h2 class="sec-label">ข้อมูลถนนที่ผ่ากลางแปลง</h2>
+        <div id="t2-sideBlocks"></div>
+        <button class="btn-primary" id="t2-addSide" type="button">+ เพิ่มด้านถนน</button>
+      </div>
+
+      <div class="panel-box sticky-col">
+        <h2 class="sec-label">ผลการคำนวณ</h2>
+        <div class="metric-hero">
+          <div class="m-lbl">ราคาประเมินสุดท้าย (บาท/ตร.ว.)</div>
+          <div class="m-val" id="t2-final">-</div>
+          <div class="m-sub">ค่าเฉลี่ยทุกด้านหลังปัดเศษ MROUND</div>
+        </div>
+        <table class="clean-tbl" id="t2-table"></table>
+        <button class="btn-accent" id="t2-carry">ส่งค่านี้ไปคำนวณราคาประเมินรายแปลง →</button>
+        <div class="formula-note">
+          ราคาแต่ละด้าน = มูลค่าถนน × ค่าตัวคูณ (ตามความลึกแปลงเทียบความลึกมาตรฐานของด้านนั้น) แล้วนำทุกด้านมาเฉลี่ยและปัดเศษแบบ MROUND
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 5: บัญชีแนบท้าย ================= -->
+  <section class="tab-panel panel-box" id="tab5">
+    <p class="lead-txt">กรอกข้อมูลแต่ละแปลงเป็นแถว ระบบคำนวณราคาประเมินต่อ ตร.ว. และทั้งแปลงให้อัตโนมัติ (บันทึกในเบราว์เซอร์อัตโนมัติ)</p>
+    <div class="tbl-scroll"><table class="dt" id="t5"></table></div>
+    <button class="btn-primary" id="add5" type="button">+ เพิ่มแปลงใหม่</button>
+    <div class="kpi-grid" id="k5"></div>
+    <div class="formula-note">ตามสูตรไฟล์ต้นฉบับ: ราคาก่อนปัด = ปรับลดระยะ × ปรับลดรูปแปลง × มูลค่าถนน (ไม่ต่ำกว่าราคาตาดีต่ำสุด = ราคาหน่วยที่ดินไม่มีทางเข้าออก × 1.3) · ปัดเศษแบบ MROUND ตามช่วงราคา</div>
+  </section>
+
+  <!-- ================= TAB 6: ที่ราชพัสดุแปลงใหญ่ ================= -->
+  <section class="tab-panel panel-box" id="tab6">
+    <p class="lead-txt">โปรแกรมคำนวณราคาประเมินที่ราชพัสดุแปลงใหญ่และครอบคลุมพื้นที่มากกว่าหนึ่งตำบล ที่มีเอกสารสิทธิประเภทอื่นนอกเหนือจากโฉนดที่ดินหรือ น.ส. 3 ก.</p>
+    <div class="form-card">
+      <div class="row-4">
+        <div class="field"><label>ที่ราชพัสดุ (เลขทะเบียน)</label><input type="text" id="t6-name"></div>
+        <div class="field"><label>ไร่</label><input type="number" id="t6-rai" step="any"></div>
+        <div class="field"><label>งาน</label><input type="number" id="t6-ngan" step="any"></div>
+        <div class="field"><label>วา</label><input type="number" id="t6-wa" step="any"></div>
+      </div>
+    </div>
+    <h2 class="sec-label" style="margin-top:18px;">ราคาประเมินของหน่วยที่ดินที่ติดและอยู่ภายในแปลงที่ราชพัสดุ (บ./ตร.ว.)</h2>
+    <div class="tbl-scroll"><table class="dt" id="t6"></table></div>
+    <button class="btn-primary" id="add6" type="button">+ เพิ่มเทศบาล/ตำบล</button>
+    <div class="kpi-grid" id="k6"></div>
+    <div class="formula-note">ค่าเฉลี่ย = เฉลี่ยทุกช่องที่กรอกในตาราง (ช่องว่างไม่นับ) แล้วปัดเศษแบบ MROUND · ราคาทั้งแปลง = ราคาประเมิน × เนื้อที่ (ไร่×400 + งาน×100 + วา)</div>
+  </section>
+
+  <!-- ================= TAB 4: เนื้อที่แปลงกับทะเบียน ================= -->
+  <section class="tab-panel" id="tab4">
+    <div class="workspace-grid">
+      <div class="panel-box">
+        <h2 class="sec-label">1. เนื้อที่จากทะเบียน (โฉนด / น.ส. 3 ก.)</h2>
+        <div class="form-card">
+          <div class="row-2">
             <div class="field"><label>ไร่</label><input type="number" id="t4-rai" value="0" step="any"></div>
             <div class="field"><label>งาน</label><input type="number" id="t4-ngan" value="0" step="any"></div>
             <div class="field"><label>ตารางวา</label><input type="number" id="t4-wa" value="0" step="any"></div>
@@ -239,59 +984,169 @@ label.ck{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:
           </div>
         </div>
 
-        <h2 class="section-title" style="margin-top:22px;">เนื้อที่จาก Shape (รังวัด/แผนที่)</h2>
-        <div class="side-block">
-          <div class="field-row">
+        <h2 class="sec-label" style="margin-top:20px;">2. เนื้อที่จาก Shape (GIS / แผนที่)</h2>
+        <div class="form-card">
+          <div class="row-2">
             <div class="field"><label>เนื้อที่ Shape (ตารางเมตร)</label><input type="number" id="t4-shape-sqm" value="0" step="any"></div>
             <div class="field"></div>
           </div>
         </div>
       </div>
 
-      <div>
-        <h2 class="section-title">ผลการเปรียบเทียบ</h2>
-
-        <div class="stat-line"><span>เนื้อที่ทะเบียน (ตร.ว.)</span><span id="t4-reg-wa">-</span></div>
-        <div class="stat-line"><span>เนื้อที่ Shape (ตร.ว.)</span><span id="t4-shape-wa">-</span></div>
-        <div class="stat-line"><span>ผลต่าง (ตร.ว.)</span><span id="t4-diff-wa">-</span></div>
-
-        <div class="result-headline" id="t4-diff-box" style="margin-top:16px;">
-          <div class="label">ร้อยละความแตกต่าง (เทียบกับเนื้อที่ทะเบียน)</div>
-          <div class="value" id="t4-diff-pct">-</div>
+      <div class="panel-box sticky-col">
+        <h2 class="sec-label">ผลการเปรียบเทียบเนื้อที่</h2>
+        <div class="metric-hero" id="t4-diff-box">
+          <div class="m-lbl">ร้อยละความแตกต่าง (เทียบกับเนื้อที่ทะเบียน)</div>
+          <div class="m-val" id="t4-diff-pct">-</div>
+          <div class="m-sub">เกณฑ์ตรวจสอบความคลาดเคลื่อนไม่เกิน 30%</div>
         </div>
-
-        <div class="note" id="t4-verdict"></div>
-
-        <div class="note">
-          สูตร: เนื้อที่ทะเบียน (ตร.ว.) = ไร่×400 + งาน×100 + ตารางวา + เศษ<br>
-          เนื้อที่ Shape (ตร.ว.) = เนื้อที่ Shape (ตร.ม.) ÷ 4<br>
-          ร้อยละความแตกต่าง = |เนื้อที่ Shape − เนื้อที่ทะเบียน| ÷ เนื้อที่ทะเบียน × 100 — ถ้าเกิน 30% แสดงผลเป็นสีแดง
+        <div class="kv-list">
+          <div class="kv-row"><span>เนื้อที่ทะเบียน (ตร.ว.)</span><span id="t4-reg-wa">-</span></div>
+          <div class="kv-row"><span>เนื้อที่ Shape (ตร.ว.)</span><span id="t4-shape-wa">-</span></div>
+          <div class="kv-row"><span>ผลต่าง (ตร.ว.)</span><span id="t4-diff-wa">-</span></div>
+        </div>
+        <div id="t4-verdict"></div>
+        <div class="formula-note">
+          เนื้อที่ทะเบียน (ตร.ว.) = ไร่×400 + งาน×100 + ตารางวา + เศษ<br>
+          เนื้อที่ Shape (ตร.ว.) = เนื้อที่ Shape (ตร.ม.) ÷ 4
         </div>
       </div>
     </div>
   </section>
 
-  <section class="tab-panel card" id="tab5">
-<p class="lead">กรอกข้อมูลแต่ละแปลงเป็นแถว ระบบคำนวณราคาประเมินต่อ ตร.ว. และทั้งแปลงให้อัตโนมัติ (ข้อมูลจะถูกจำไว้ในเบราว์เซอร์) — ช่องที่ต้องกรอก: เนื้อที่, มูลค่าถนน, ความลึก, ประเภทรูปแปลง, ราคาหน่วยที่ดินไม่มีทางเข้าออก</p>
-<div class="tbl-wrap"><table class="dt" id="t5"></table></div>
-<button class="carry-btn" id="add5" type="button">+ เพิ่มแปลง</button>
-<div class="kpis" id="k5"></div>
-<div class="note">ตามสูตรไฟล์ต้นฉบับ: ราคาก่อนปัด = ปรับลดระยะ × ปรับลดรูปแปลง × มูลค่าถนน (ไม่ต่ำกว่าราคาตาดีต่ำสุด = ราคาหน่วยที่ดินไม่มีทางเข้าออก × 1.3) · ถ้าปรับลดรูปแปลง = 0 ใช้ราคาหน่วยที่ดินไม่มีทางเข้าออก · ปัดเศษแบบ MROUND ตามช่วงราคา · ในตารางนี้ไม่ได้จำกัดราคาไม่ให้เกินมูลค่าถนน</div></section>
-<section class="tab-panel card" id="tab6">
-<p class="lead">โปรแกรมคำนวณราคาประเมินที่ราชพัสดุแปลงใหญ่และครอบคลุมพื้นที่มากกว่าหนึ่งตำบล ที่มีเอกสารสิทธิประเภทอื่นนอกเหนือจากโฉนดที่ดินหรือ น.ส. 3 ก.</p>
-<div class="side-block"><div class="two-col">
-<div class="field"><label>ที่ราชพัสดุ (เลขทะเบียน)</label><input type="text" id="t6-name"></div>
-<div class="field"><label>ไร่</label><input type="number" id="t6-rai" step="any"></div>
-<div class="field"><label>งาน</label><input type="number" id="t6-ngan" step="any"></div>
-<div class="field"><label>วา</label><input type="number" id="t6-wa" step="any"></div></div></div>
-<h2 class="section-title">ราคาประเมินของหน่วยที่ดินที่ติดและอยู่ภายในแปลงที่ราชพัสดุ (บ./ตร.ว.)</h2>
-<div class="tbl-wrap"><table class="dt" id="t6"></table></div>
-<button class="carry-btn" id="add6" type="button">+ เพิ่มเทศบาล/ตำบล</button>
-<div class="kpis" id="k6"></div>
-<div class="note">ค่าเฉลี่ย = เฉลี่ยทุกช่องที่กรอกในตาราง (ช่องว่างไม่นับ) แล้วปัดเศษแบบ MROUND · ราคาทั้งแปลง = ราคาประเมิน × เนื้อที่ (ไร่×400 + งาน×100 + วา)</div></section>
-<footer class="foot">เครื่องมือนี้จัดทำจากสูตรในไฟล์ต้นฉบับของผู้ใช้ ใช้เพื่อประกอบการพิจารณาเท่านั้น</footer></main></div>
+  <footer class="foot">ระบบประเมินราคาทรัพย์สิน — จัดทำตามหลักเกณฑ์และสูตรการคำนวณของกรมธนารักษ์ เพื่อประกอบการพิจารณาปฏิบัติงาน</footer>
+</main>
 
 <script>
+/* ================= NAVIGATION ARCHITECTURE ================= */
+const NAV_SCHEMA = [
+  {
+    id: 'calc',
+    label: 'คำนวณราคาประเมิน',
+    items: [
+      { tab: 'tab3', label: 'คำนวณราคาประเมินรายแปลง', badge: 'ที่ดิน' },
+      { tab: 'tab17', label: 'ราคาสิ่งปลูกสร้าง & ค่าเสื่อม', badge: 'ใหม่' },
+      { tab: 'tab1', label: 'ติดถนนหลายด้าน (Merge)' },
+      { tab: 'tab2', label: 'ถนนผ่ากลางแปลง' },
+      { tab: 'tab5', label: 'ตารางบัญชีแนบท้าย', badge: 'Batch' }
+    ]
+  },
+  {
+    id: 'gis',
+    label: 'ที่ราชพัสดุ & ตรวจพื้นที่',
+    items: [
+      { tab: 'tab6', label: 'ที่ราชพัสดุแปลงใหญ่' },
+      { tab: 'tab4', label: 'เทียบเนื้อที่ Shape กับทะเบียน', badge: 'GIS' }
+    ]
+  },
+  {
+    id: 'rules',
+    label: 'หลักเกณฑ์ (530/2566)',
+    items: [
+      { tab: 'tab12', label: 'จำลองการวัดความลึกแปลง', badge: 'ข้อ 1' },
+      { tab: 'tab7', label: 'ค่าตัวคูณความลึก & ปัดเศษ', badge: 'ข้อ 2,14' },
+      { tab: 'tab8', label: 'รูปแปลง & ข้อจำกัดการใช้', badge: 'ข้อ 3-5' },
+      { tab: 'tab9', label: 'ติดถนนหลายด้าน (คู่มือ)', badge: 'ข้อ 6-7' },
+      { tab: 'tab10', label: 'ถนนสองเส้นตัดผ่านแปลง', badge: 'ข้อ 8' },
+      { tab: 'tab11', label: 'ใช้ประโยชน์ร่วมกันหลายแปลง', badge: 'ข้อ 9' }
+    ]
+  },
+  {
+    id: 'law',
+    label: 'คลังความรู้ & กฎหมาย',
+    items: [
+      { tab: 'tab14', label: 'คู่มือผู้เริ่มงาน (บทที่ 1-6)' },
+      { tab: 'tab15', label: 'พ.ร.บ.ประเมินราคาฯ พ.ศ. 2562' },
+      { tab: 'tab16', label: 'กฎกระทรวงห้องชุด พ.ศ. 2563' }
+    ]
+  }
+];
+
+let activeGroup = 'calc';
+let activeTab = 'tab3';
+
+function renderSubNav(groupId) {
+  const grp = NAV_SCHEMA.find(g => g.id === groupId);
+  if (!grp) return;
+  const subNav = document.getElementById('subNav');
+  subNav.innerHTML = grp.items.map(it => `
+    <button class="sub-pill ${it.tab === activeTab ? 'active' : ''}" data-tab="${it.tab}">
+      <span>${it.label}</span>
+      ${it.badge ? `<span class="pill-tag">${it.badge}</span>` : ''}
+    </button>
+  `).join('');
+}
+
+document.getElementById('catNav').addEventListener('click', (e) => {
+  const btn = e.target.closest('.cat-btn');
+  if (!btn) return;
+  const grpId = btn.dataset.group;
+  const grp = NAV_SCHEMA.find(g => g.id === grpId);
+  if (grp && grp.items.length) {
+    switchTab(grp.items[0].tab);
+  }
+});
+
+document.getElementById('subNav').addEventListener('click', (e) => {
+  const pill = e.target.closest('.sub-pill');
+  if (!pill) return;
+  switchTab(pill.dataset.tab);
+});
+
+function switchTab(tabId) {
+  activeTab = tabId;
+  const grp = NAV_SCHEMA.find(g => g.items.some(i => i.tab === tabId));
+  if (grp) {
+    activeGroup = grp.id;
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b.dataset.group === activeGroup));
+    renderSubNav(activeGroup);
+    const item = grp.items.find(i => i.tab === tabId);
+    document.getElementById('pageCat').textContent = grp.label;
+    document.getElementById('pageTitle').textContent = item ? item.label : '';
+  }
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ================= COMMAND PALETTE (CTRL+K) ================= */
+const cmdBackdrop = document.getElementById('cmdBackdrop');
+const cmdInput = document.getElementById('cmdInput');
+const cmdList = document.getElementById('cmdList');
+const allItems = NAV_SCHEMA.flatMap(g => g.items.map(i => ({ ...i, groupLabel: g.label })));
+
+function openCmd() {
+  cmdBackdrop.classList.add('open');
+  cmdInput.value = '';
+  renderCmdList('');
+  setTimeout(() => cmdInput.focus(), 50);
+}
+function closeCmd() { cmdBackdrop.classList.remove('open'); }
+
+function renderCmdList(q) {
+  const term = q.trim().toLowerCase();
+  const filtered = allItems.filter(i => !term || i.label.toLowerCase().includes(term) || (i.badge && i.badge.toLowerCase().includes(term)) || i.groupLabel.toLowerCase().includes(term));
+  cmdList.innerHTML = filtered.map(i => `
+    <button class="cmd-item" data-tab="${i.tab}">
+      <span>${i.label} ${i.badge ? `(${i.badge})` : ''}</span>
+      <small>${i.groupLabel}</small>
+    </button>
+  `).join('') || `<div style="padding:16px;text-align:center;color:var(--muted);font-size:.86rem;">ไม่พบเมนูที่ค้นหา</div>`;
+}
+
+document.getElementById('openCmd').addEventListener('click', openCmd);
+cmdBackdrop.addEventListener('click', (e) => { if (e.target === cmdBackdrop) closeCmd(); });
+cmdInput.addEventListener('input', (e) => renderCmdList(e.target.value));
+cmdList.addEventListener('click', (e) => {
+  const btn = e.target.closest('.cmd-item');
+  if (!btn) return;
+  switchTab(btn.dataset.tab);
+  closeCmd();
+});
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
+  if (e.key === 'Escape') closeCmd();
+});
+
 /* ---------- shared math ---------- */
 const FACTORS = {1:1, 2:0.875, 3:0.75, 4:0.625, 5:0.5375, 6:0.4688, 7:0.4107};
 
@@ -324,6 +1179,153 @@ function fmt(n){
   return Number(n).toLocaleString('th-TH', {maximumFractionDigits:2});
 }
 
+/* ================= TAB 17 : สิ่งปลูกสร้าง & ค่าเสื่อมราคา ================= */
+const BUILDING_TYPES = [
+  { code: '101', name: '101 บ้านพักอาศัยไม้ชั้นเดียว', price: 7850, struct: 'wood' },
+  { code: '102', name: '102 บ้านพักอาศัยไม้ชั้นเดียวใต้ถุนสูง', price: 8300, struct: 'wood' },
+  { code: '103', name: '103 บ้านพักอาศัยตึกชั้นเดียว', price: 8100, struct: 'brick' },
+  { code: '104', name: '104 บ้านพักอาศัยตึกสองชั้น', price: 8800, struct: 'brick' },
+  { code: '105', name: '105 บ้านพักอาศัยตึกสามชั้น', price: 9350, struct: 'brick' },
+  { code: '106', name: '106 บ้านพักอาศัยครึ่งตึกครึ่งไม้สองชั้น', price: 8550, struct: 'half' },
+  { code: '201', name: '201 ห้องแถวไม้ชั้นเดียว', price: 6600, struct: 'wood' },
+  { code: '203', name: '203 ห้องแถวตึกชั้นเดียว', price: 7350, struct: 'brick' },
+  { code: '204', name: '204 ห้องแถวตึกสองชั้น', price: 7900, struct: 'brick' },
+  { code: '301', name: '301 ตึกแถวชั้นเดียว', price: 8250, struct: 'brick' },
+  { code: '302', name: '302 ตึกแถวสองชั้น', price: 8650, struct: 'brick' },
+  { code: '303', name: '303 ตึกแถวสามชั้น', price: 9100, struct: 'brick' },
+  { code: '304', name: '304 ตึกแถวสี่ชั้น', price: 9500, struct: 'brick' },
+  { code: '401', name: '401 ทาวน์เฮ้าส์ชั้นเดียว', price: 8400, struct: 'brick' },
+  { code: '402', name: '402 ทาวน์เฮ้าส์สองชั้น', price: 8950, struct: 'brick' },
+  { code: '403', name: '403 ทาวน์เฮ้าส์สามชั้น', price: 9400, struct: 'brick' },
+  { code: '501', name: '501 คลังสินค้า / โกดัง พื้นที่ 300-1,000 ตร.ม.', price: 5950, struct: 'brick' },
+  { code: '504', name: '504 โรงงานอุตสาหกรรม', price: 7400, struct: 'brick' },
+  { code: '509', name: '509 อาคารสำนักงานความสูงไม่เกิน 5 ชั้น', price: 11200, struct: 'brick' },
+  { code: '510', name: '510 อาคารสำนักงานความสูงเกิน 5 ชั้น', price: 14800, struct: 'brick' },
+  { code: '513', name: '513 โรงจอดรถ / อาคารจอดรถ', price: 5300, struct: 'brick' },
+  { code: '519', name: '519 ศูนย์การค้า / ห้างสรรพสินค้า', price: 15500, struct: 'brick' },
+  { code: '601', name: '601 โรงเรือนเลี้ยงสัตว์ / เพิงพัก', price: 3250, struct: 'wood' },
+  { code: 'custom', name: '— กำหนดประเภทและราคาตามบัญชีจังหวัดเอง —', price: 10000, struct: 'brick' }
+];
+
+// เกณฑ์ค่าเสื่อมราคาสิ่งปลูกสร้างตามคู่มือกรมธนารักษ์ (ร้อยละสะสมตามช่วงอายุ)
+const DEP_TABLES = {
+  brick: {
+    label: 'ตึก / คอนกรีตเสริมเหล็ก',
+    rows: [
+      { min: 0, max: 10, desc: 'ปีที่ 1 – 10 (ปีละ 1%)', calc: age => age * 1 },
+      { min: 11, max: 50, desc: 'ปีที่ 11 – 50 (10% + ปีละ 1% จากปีที่ 11)', calc: age => 10 + (age - 10) * 1 },
+      { min: 51, max: 999, desc: 'ตั้งแต่ปีที่ 51 ขึ้นไป (ค่าเสื่อมสูงสุด / คงเหลือซาก 50%)', calc: () => 50 }
+    ]
+  },
+  half: {
+    label: 'ครึ่งตึกครึ่งไม้',
+    rows: [
+      { min: 0, max: 5, desc: 'ปีที่ 1 – 5 (ปีละ 2%)', calc: age => age * 2 },
+      { min: 6, max: 15, desc: 'ปีที่ 6 – 15 (10% + ปีละ 2.5%)', calc: age => 10 + (age - 5) * 2.5 },
+      { min: 16, max: 30, desc: 'ปีที่ 16 – 30 (35% + ปีละ 2.67%)', calc: age => Math.min(75, 35 + (age - 15) * (40 / 15)) },
+      { min: 31, max: 999, desc: 'ตั้งแต่ปีที่ 31 ขึ้นไป (ค่าเสื่อมสูงสุด / คงเหลือซาก 25%)', calc: () => 75 }
+    ]
+  },
+  wood: {
+    label: 'ไม้',
+    rows: [
+      { min: 0, max: 5, desc: 'ปีที่ 1 – 5 (ปีละ 3%)', calc: age => age * 3 },
+      { min: 6, max: 10, desc: 'ปีที่ 6 – 10 (15% + ปีละ 4%)', calc: age => 15 + (age - 5) * 4 },
+      { min: 11, max: 20, desc: 'ปีที่ 11 – 20 (35% + ปีละ 5%)', calc: age => 35 + (age - 10) * 5 },
+      { min: 21, max: 999, desc: 'ตั้งแต่ปีที่ 21 ขึ้นไป (ค่าเสื่อมสูงสุด / คงเหลือซาก 15%)', calc: () => 85 }
+    ]
+  }
+};
+
+function initTab17() {
+  const selType = document.getElementById('t17-type');
+  selType.innerHTML = BUILDING_TYPES.map((b, i) => `<option value="${i}" ${b.code === '103' ? 'selected' : ''}>${b.name} (${fmt(b.price)} บ./ตร.ม.)</option>`).join('');
+
+  selType.addEventListener('change', (e) => {
+    const b = BUILDING_TYPES[+e.target.value];
+    if (!b) return;
+    if (b.code !== 'custom') {
+      document.getElementById('t17-unit').value = b.price;
+      document.getElementById('t17-struct').value = b.struct;
+    }
+    calcTab17();
+  });
+
+  ['t17-unit', 't17-area', 't17-age', 't17-wip-pct', 't17-note'].forEach(id => {
+    document.getElementById(id).addEventListener('input', calcTab17);
+  });
+  ['t17-status', 't17-struct'].forEach(id => {
+    document.getElementById(id).addEventListener('change', calcTab17);
+  });
+}
+
+function calcTab17() {
+  const unit = parseFloat(document.getElementById('t17-unit').value) || 0;
+  const area = parseFloat(document.getElementById('t17-area').value) || 0;
+  const status = document.getElementById('t17-status').value;
+  const struct = document.getElementById('t17-struct').value;
+  const age = Math.max(0, Math.floor(parseFloat(document.getElementById('t17-age').value) || 0));
+  const wipPct = Math.min(100, Math.max(0, parseFloat(document.getElementById('t17-wip-pct').value) || 0));
+
+  const isWip = status === 'wip';
+  document.getElementById('t17-age-row').style.display = isWip ? 'none' : 'grid';
+  document.getElementById('t17-struct-wrap').style.opacity = isWip ? '0.45' : '1';
+  document.getElementById('t17-struct').disabled = isWip;
+  document.getElementById('t17-wip-row').style.display = isWip ? 'grid' : 'none';
+
+  const gross = unit * area;
+  let finalTotal = 0;
+
+  if (isWip) {
+    finalTotal = gross * (wipPct / 100);
+    document.getElementById('t17-sub').textContent = `บาท (คิดตามปริมาณงานแล้วเสร็จ ${fmt(wipPct)}% ไม่หักค่าเสื่อม)`;
+    document.getElementById('t17-adj-lbl').textContent = 'ร้อยละงานที่ก่อสร้างแล้วเสร็จ';
+    document.getElementById('t17-adj-pct').textContent = fmt(wipPct) + ' %';
+    document.getElementById('t17-adj-amt').textContent = 'ไม่หักค่าเสื่อมราคา (0 บาท)';
+  } else {
+    const tbl = DEP_TABLES[struct];
+    const band = tbl.rows.find(r => age >= r.min && age <= r.max) || tbl.rows[tbl.rows.length - 1];
+    const depPct = Math.round(band.calc(age) * 100) / 100;
+    const depAmt = gross * (depPct / 100);
+    finalTotal = gross - depAmt;
+
+    document.getElementById('t17-sub').textContent = `บาท (โครงสร้าง${tbl.label} อายุ ${age} ปี)`;
+    document.getElementById('t17-adj-lbl').textContent = 'อัตราค่าเสื่อมราคาสะสม';
+    document.getElementById('t17-adj-pct').textContent = fmt(depPct) + ' %';
+    document.getElementById('t17-adj-amt').textContent = '- ' + fmt(depAmt) + ' บาท';
+  }
+
+  const netSqm = area > 0 ? finalTotal / area : 0;
+
+  document.getElementById('t17-final').textContent = fmt(finalTotal);
+  document.getElementById('t17-gross').textContent = fmt(gross) + ' บาท';
+  document.getElementById('t17-net-sqm').textContent = fmt(netSqm) + ' บาท/ตร.ม.';
+  document.getElementById('t17-total').textContent = fmt(finalTotal) + ' บาท';
+
+  // Render reference table
+  const tbl = DEP_TABLES[struct];
+  document.getElementById('t17-dep-tbl').innerHTML = `
+    <thead>
+      <tr>
+        <th>ช่วงอายุโรงเรือน (${tbl.label})</th>
+        <th>เกณฑ์การหักค่าเสื่อมราคา</th>
+        <th>อัตราค่าเสื่อม ณ อายุ ${age} ปี</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${tbl.rows.map(r => {
+        const isCurrent = !isWip && age >= r.min && age <= r.max;
+        const samplePct = isCurrent ? fmt(Math.round(r.calc(age) * 100) / 100) + ' %' : '-';
+        return `<tr class="${isCurrent ? 'row-accent' : ''}">
+          <td>${r.max >= 999 ? `ตั้งแต่ ${r.min} ปีขึ้นไป` : `${r.min} – ${r.max} ปี`}</td>
+          <td style="text-align:left;">${r.desc}</td>
+          <td>${samplePct}</td>
+        </tr>`;
+      }).join('')}
+    </tbody>
+  `;
+}
+
 /* ================= TAB 1 : ถนนหลายด้าน ================= */
 let numSides = 1;
 const sideSelectEl = document.getElementById('sideSelect');
@@ -341,14 +1343,14 @@ function renderSideBlocks(){
   for(let i=0;i<numSides;i++){
     const dd = defaultSideData[i];
     const block = document.createElement('div');
-    block.className='side-block';
+    block.className='form-card';
     block.innerHTML = `
       <h3>ด้านที่ ${i+1}</h3>
-      <div class="field-row">
+      <div class="row-2">
         <div class="field"><label>มูลค่าถนน (บาท/ตร.ว.)</label><input type="number" class="s-v" data-i="${i}" value="${dd.v}" step="any"></div>
         <div class="field"><label>ความลึกมาตรฐาน (ม.)</label><input type="number" class="s-s" data-i="${i}" value="${dd.s}" step="any"></div>
       </div>
-      <div class="field-row">
+      <div class="row-2">
         <div class="field"><label>ความลึกแปลง (ม.)</label><input type="number" class="s-d" data-i="${i}" value="${dd.d}" step="any"></div>
         <div class="field"></div>
       </div>
@@ -390,7 +1392,7 @@ function calcTab1(){
       const weight = totalV>0 ? s.v/totalV : 0;
       const adjDepth = s.d*weight;
       const f = factorOf(s.s, adjDepth);
-      return f*s.v; // contribution
+      return f*s.v;
     });
     mergeRaw = contributions.reduce((a,b)=>a+b,0)/contributions.length;
     mergeFinal = mround(mergeRaw, roundStep(mergeRaw));
@@ -417,7 +1419,7 @@ function calcTab1(){
     rows += `<tr><td>ด้านที่ ${i+1}</td><td>${s.tier}</td><td>${s.factor}</td><td>${fmt(s.lineFinal)}</td></tr>`;
   });
   if(mergeFinal!==null){
-    rows += `<tr class="merge-row"><td>ปัจจัยอิทธิพล (Merge)</td><td colspan="2"></td><td>${fmt(mergeFinal)}</td></tr>`;
+    rows += `<tr class="row-accent"><td>ปัจจัยอิทธิพล (Merge)</td><td colspan="2"></td><td>${fmt(mergeFinal)}</td></tr>`;
   }
   document.getElementById('t1-table').innerHTML = rows;
 
@@ -443,17 +1445,17 @@ function renderT2Sides(){
   box.innerHTML = '';
   t2Sides.forEach((s,i)=>{
     const block = document.createElement('div');
-    block.className = 'side-block';
+    block.className = 'form-card';
     const removeBtn = t2Sides.length>2
-      ? `<button type="button" class="t2-remove" data-i="${i}" style="float:right; background:none; border:none; color:var(--rust); font-weight:700; cursor:pointer; font-size:.85rem;">ลบ ✕</button>`
+      ? `<button type="button" class="t2-remove" data-i="${i}" style="background:none; border:none; color:var(--danger); font-weight:700; cursor:pointer; font-size:.82rem;">ลบ ✕</button>`
       : '';
     block.innerHTML = `
-      <h3>${s.label || ('ด้านที่ '+(i+1))} ${removeBtn}</h3>
-      <div class="field-row">
+      <h3><span>${s.label || ('ด้านที่ '+(i+1))}</span> ${removeBtn}</h3>
+      <div class="row-2">
         <div class="field"><label>ชื่อด้าน (ถ้ามี)</label><input type="text" class="t2-label" data-i="${i}" value="${s.label}"></div>
         <div class="field"><label>ความลึกมาตรฐาน (ม.)</label><input type="number" class="t2-s" data-i="${i}" value="${s.s}" step="any"></div>
       </div>
-      <div class="field-row">
+      <div class="row-2">
         <div class="field"><label>มูลค่าถนน / ราคาหน่วย (บาท/ตร.ว.)</label><input type="number" class="t2-v" data-i="${i}" value="${s.v}" step="any"></div>
         <div class="field"><label>ความลึกแปลง (ม.)</label><input type="number" class="t2-d" data-i="${i}" value="${s.d}" step="any"></div>
       </div>
@@ -504,7 +1506,7 @@ function calcTab2(){
   rows.forEach(r=>{
     tableHtml += `<tr><td>${r.label||'-'}</td><td>${r.tier}</td><td>${r.f}</td><td>${fmt(r.g)}</td></tr>`;
   });
-  tableHtml += `<tr class="merge-row"><td>ค่าเฉลี่ย (ปัดเศษแล้ว)</td><td colspan="2"></td><td>${fmt(final)}</td></tr>`;
+  tableHtml += `<tr class="row-accent"><td>ค่าเฉลี่ย (ปัดเศษแล้ว)</td><td colspan="2"></td><td>${fmt(final)}</td></tr>`;
   document.getElementById('t2-table').innerHTML = tableHtml;
 
   lastT2Result = final;
@@ -594,7 +1596,6 @@ function calcTab4(){
   document.getElementById('t4-reg-wa').textContent = fmt(regWa)+' ตร.ว.';
   document.getElementById('t4-shape-wa').textContent = fmt(shapeWa)+' ตร.ว.';
   document.getElementById('t4-diff-wa').textContent = (diffWa>=0?'+':'')+fmt(diffWa)+' ตร.ว.';
-
   document.getElementById('t4-diff-pct').textContent = fmt(pct)+' %';
 
   const box = document.getElementById('t4-diff-box');
@@ -603,14 +1604,11 @@ function calcTab4(){
 
   box.classList.toggle('warn', isWarn);
   if(regWa<=0){
-    verdict.textContent = '';
-    verdict.className = 'note';
+    verdict.innerHTML = '';
   } else if(isWarn){
-    verdict.textContent = `⚠ เนื้อที่ต่างกันเกิน 30% (${fmt(pct)}%) ควรตรวจสอบเนื้อที่ทะเบียนกับ Shape อีกครั้ง`;
-    verdict.className = 'note warn-text';
+    verdict.innerHTML = `<div class="alert-banner warn">⚠ เนื้อที่ต่างกันเกิน 30% (${fmt(pct)}%) ควรตรวจสอบเนื้อที่ทะเบียนกับ Shape อีกครั้ง</div>`;
   } else {
-    verdict.textContent = `เนื้อที่ใกล้เคียงกัน (ต่างกัน ${fmt(pct)}%) อยู่ในเกณฑ์ปกติ`;
-    verdict.className = 'note ok-text';
+    verdict.innerHTML = `<div class="alert-banner ok">✓ เนื้อที่ใกล้เคียงกัน (ต่างกัน ${fmt(pct)}%) อยู่ในเกณฑ์ปกติ</div>`;
   }
 }
 
@@ -643,7 +1641,7 @@ function render5(){
     ?`<td><select data-i="${i}" data-k="${c[0]}">${SHAPES.map(s=>`<option${s===r.shape?' selected':''}>${s}</option>`).join('')}</select></td>`
     :`<td><input type="${c[2]==='n'?'number':'text'}" step="any" data-i="${i}" data-k="${c[0]}" value="${r[c[0]]}"></td>`).join('')
   +O5.map(c=>`<td class="o${c[0]==='price'||c[0]==='total'?' hi':''}" data-o="${c[0]}"></td>`).join('')
-  +`<td><button class="x" data-del="${i}" title="ลบแถว">✕</button></td></tr>`).join('')+'</tbody>';
+  +`<td><button class="del-row" data-del="${i}" title="ลบแถว">✕</button></td></tr>`).join('')+'</tbody>';
   upd5();
 }
 function upd5(){
@@ -654,7 +1652,7 @@ function upd5(){
     set('area',fmt(o.area));set('floor',fmt(o.floor));set('sf',o.sf);set('tier',o.tier);set('df',o.df);
     set('calc',fmt(o.calc));set('pre',fmt(o.pre));set('price',fmt(o.price));set('total',fmt(o.total));
   });
-  document.getElementById('k5').innerHTML=`<div class="kpi"><span>จำนวนแปลง</span><b>${rows5.length}</b></div><div class="kpi"><span>เนื้อที่รวม (ตร.ว.)</span><b>${fmt(A)}</b></div><div class="kpi hi"><span>ราคาประเมินรวมทุกแปลง (บาท)</span><b>${fmt(T)}</b></div>`;
+  document.getElementById('k5').innerHTML=`<div class="kpi-card"><span>จำนวนแปลง</span><b>${rows5.length}</b></div><div class="kpi-card"><span>เนื้อที่รวม (ตร.ว.)</span><b>${fmt(A)}</b></div><div class="kpi-card hero"><span>ราคาประเมินรวมทุกแปลง (บาท)</span><b>${fmt(T)}</b></div>`;
   save();
 }
 const t5=document.getElementById('t5');
@@ -665,7 +1663,7 @@ document.getElementById('add5').onclick=()=>{rows5.push(blank5());render5()};
 /* ================= TAB 6 : ที่ราชพัสดุแปลงใหญ่ ================= */
 function render6(){
   document.getElementById('t6').innerHTML='<thead><tr><th>เทศบาล/ตำบล</th>'+B6C.map(c=>`<th>${c}</th>`).join('')+'<th class="o">ราคาเฉลี่ยของหน่วยที่ดิน</th><th></th></tr></thead><tbody>'+
-  b6.rows.map((r,i)=>`<tr><td><input type="text" data-i="${i}" data-n="1" value="${r.n}"></td>`+r.v.map((v,j)=>`<td><input type="number" step="any" data-i="${i}" data-j="${j}" value="${v}"></td>`).join('')+`<td class="o hi" data-avg="${i}"></td><td><button class="x" data-del="${i}" title="ลบแถว">✕</button></td></tr>`).join('')+'</tbody>';
+  b6.rows.map((r,i)=>`<tr><td><input type="text" data-i="${i}" data-n="1" value="${r.n}"></td>`+r.v.map((v,j)=>`<td><input type="number" step="any" data-i="${i}" data-j="${j}" value="${v}"></td>`).join('')+`<td class="o hi" data-avg="${i}"></td><td><button class="del-row" data-del="${i}" title="ลบแถว">✕</button></td></tr>`).join('')+'</tbody>';
   upd6();
 }
 function upd6(){
@@ -673,7 +1671,7 @@ function upd6(){
   b6.rows.forEach((r,i)=>{const a=r.v.map(num).filter(x=>x!==null);all.push(...a);document.querySelector(`[data-avg="${i}"]`).textContent=a.length?fmt(sum(a)/a.length):'-'});
   const avg=all.length?sum(all)/all.length:null,price=avg===null?null:mround(avg,roundStep(avg));
   const area=(+b6.rai||0)*400+(+b6.ngan||0)*100+(+b6.wa||0);
-  document.getElementById('k6').innerHTML=`<div class="kpi"><span>ค่าเฉลี่ยทุกช่องที่กรอก (บ./ตร.ว.)</span><b>${fmt(avg)}</b></div><div class="kpi"><span>ราคาประเมินแปลง (บ./ตร.ว.)</span><b>${fmt(price)}</b></div><div class="kpi"><span>เนื้อที่ (ตร.ว.)</span><b>${fmt(area)}</b></div><div class="kpi hi"><span>ราคาประเมินทั้งแปลง (บาท)</span><b>${price===null?'-':fmt(price*area)}</b></div>`;
+  document.getElementById('k6').innerHTML=`<div class="kpi-card"><span>ค่าเฉลี่ยทุกช่องที่กรอก (บ./ตร.ว.)</span><b>${fmt(avg)}</b></div><div class="kpi-card"><span>ราคาประเมินแปลง (บ./ตร.ว.)</span><b>${fmt(price)}</b></div><div class="kpi-card"><span>เนื้อที่ (ตร.ว.)</span><b>${fmt(area)}</b></div><div class="kpi-card hero"><span>ราคาประเมินทั้งแปลง (บาท)</span><b>${price===null?'-':fmt(price*area)}</b></div>`;
   save();
 }
 const t6=document.getElementById('t6');
@@ -684,34 +1682,38 @@ document.getElementById('add6').onclick=()=>{b6.rows.push({n:'เทศบาล
 
 /* ================= EXPORT PDF / EXCEL ================= */
 let DL=null;
-(async()=>{try{DL=window.claude&&await window.claude.use('downloads')}catch(e){}if(DL)document.getElementById('exp').hidden=false})();
+(async()=>{try{DL=window.claude&&await window.claude.use('downloads')}catch(e){}})();
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3500)}
 function scrape(id){
   const p=document.getElementById(id),B=[],T=s=>s.replace(/\s+/g,' ').trim();
   const val=el=>el.tagName==='SELECT'?el.options[el.selectedIndex].text:el.value;
-  p.querySelectorAll('.side-block').forEach(sb=>{
+  p.querySelectorAll('.form-card').forEach(sb=>{
     const h=sb.querySelector('h3'),rows=[];
-    sb.querySelectorAll('.field').forEach(f=>{const l=f.querySelector('label'),i=f.querySelector('input,select');if(l&&i)rows.push([T(l.textContent),val(i)])});
+    sb.querySelectorAll('.field').forEach(f=>{
+      if(f.parentElement && f.parentElement.style.display==='none') return;
+      const l=f.querySelector('label'),i=f.querySelector('input,select');
+      if(l&&i)rows.push([T(l.textContent),val(i)])
+    });
     if(rows.length)B.push({h:h?T(h.childNodes[0].textContent):'ข้อมูล',rows});
   });
   p.querySelectorAll('table.dt').forEach(t=>B.push({h:'ตารางข้อมูล',hdr:1,rows:[...t.rows].map(tr=>[...tr.cells].map(c=>{const i=c.querySelector('input,select');return i?val(i):T(c.textContent)}).slice(0,-1))}));
   const r=[];
-  p.querySelectorAll('.result-headline,.final-price').forEach(x=>{
-    const v=x.querySelector('.value,.amount'),l=x.querySelector('.label');
-    if(v)r.push([x.classList.contains('final-price')?'ราคาประเมิน (บาท/ตร.ว.)':(l?T(l.textContent):'ผลลัพธ์'),T(v.textContent)]);
-    const via=x.querySelector('.via');if(via&&via.textContent)r.push(['ที่มา',T(via.textContent)]);
+  p.querySelectorAll('.metric-hero').forEach(x=>{
+    const v=x.querySelector('.m-val'),l=x.querySelector('.m-lbl');
+    if(v)r.push([l?T(l.textContent):'ผลลัพธ์',T(v.textContent)]);
+    const via=x.querySelector('.m-sub');if(via&&via.textContent)r.push(['รายละเอียด',T(via.textContent)]);
   });
-  p.querySelectorAll('.stat-line').forEach(x=>r.push([T(x.children[0].textContent),T(x.children[1].textContent)]));
-  p.querySelectorAll('.kpi').forEach(x=>r.push([T(x.querySelector('span').textContent),T(x.querySelector('b').textContent)]));
+  p.querySelectorAll('.kv-row').forEach(x=>r.push([T(x.children[0].textContent),T(x.children[1].textContent)]));
+  p.querySelectorAll('.kpi-card').forEach(x=>r.push([T(x.querySelector('span').textContent),T(x.querySelector('b').textContent)]));
   const vd=p.querySelector('#t4-verdict');if(vd&&vd.textContent)r.push(['สรุป',T(vd.textContent)]);
   if(r.length)B.push({h:'ผลการคำนวณ',rows:r});
-  p.querySelectorAll('table.breakdown').forEach(t=>B.push({h:'รายละเอียดการคำนวณ',hdr:1,rows:[...t.rows].map(tr=>{const o=[];[...tr.cells].forEach(c=>{o.push(T(c.textContent));for(let k=1;k<c.colSpan;k++)o.push('')});return o})}));
+  p.querySelectorAll('table.clean-tbl').forEach(t=>B.push({h:'รายละเอียดการคำนวณ',hdr:1,rows:[...t.rows].map(tr=>{const o=[];[...tr.cells].forEach(c=>{o.push(T(c.textContent));for(let k=1;k<c.colSpan;k++)o.push('')});return o})}));
   return B;
 }
 function rptHTML(d){
   const E=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-  return `<div style="font-family:'IBM Plex Sans Thai','Sarabun',sans-serif;color:#16211A;background:#fff;padding:36px"><div style="border-bottom:3px double #1F6B48;padding-bottom:10px;margin-bottom:14px"><div style="font-size:12px;color:#C99A2E;font-weight:600">${E(d.cat)}</div><div style="font-size:22px;font-weight:700;color:#12382A">${E(d.title)}</div><div style="font-size:12px;color:#64726A">วันที่ออกรายงาน ${d.date}</div></div>`+
-  d.blocks.map(b=>`<div style="font-size:14px;font-weight:600;margin:16px 0 6px;color:#1F6B48">${E(b.h)}</div><table style="width:100%;border-collapse:collapse;font-size:12px">`+b.rows.map((r,i)=>'<tr>'+r.map((c,j)=>`<td style="border:1px solid #DDE5DD;padding:5px 7px;${b.hdr&&!i?'background:#F1F5F1;font-weight:600;':''}${!b.hdr&&!j?'color:#64726A;width:45%;':''}">${E(c)}</td>`).join('')+'</tr>').join('')+'</table>').join('')+'</div>';
+  return `<div style="font-family:'IBM Plex Sans Thai',sans-serif;color:#111C17;background:#fff;padding:36px"><div style="border-bottom:3px double #145338;padding-bottom:10px;margin-bottom:14px"><div style="font-size:12px;color:#C8921E;font-weight:600">${E(d.cat)}</div><div style="font-size:22px;font-weight:700;color:#0D3B27">${E(d.title)}</div><div style="font-size:12px;color:#6C7D74">วันที่ออกรายงาน ${d.date}</div></div>`+
+  d.blocks.map(b=>`<div style="font-size:14px;font-weight:600;margin:16px 0 6px;color:#145338">${E(b.h)}</div><table style="width:100%;border-collapse:collapse;font-size:12px">`+b.rows.map((r,i)=>'<tr>'+r.map((c,j)=>`<td style="border:1px solid #E2E8E5;padding:5px 7px;${b.hdr&&!i?'background:#F4F6F5;font-weight:600;':''}${!b.hdr&&!j?'color:#6C7D74;width:45%;':''}">${E(c)}</td>`).join('')+'</tr>').join('')+'</table>').join('')+'</div>';
 }
 async function doExport(kind){
   const id=document.querySelector('.tab-panel.active').id;
@@ -745,7 +1747,7 @@ async function doExport(kind){
         data=pdf.output('arraybuffer');
       }finally{el.remove()}
     }
-    if(DL)await DL.save({filename:name,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}toast('บันทึกไฟล์แล้ว');
+    if(DL)await DL.save({filename:name,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}toast('บันทึกไฟล์เรียบร้อยแล้ว');
   }catch(e){if(!e||e.code!=='declined')toast('ส่งออกไม่สำเร็จ: '+((e&&e.message)||e))}
 }
 ['pdf','xlsx'].forEach(k=>{const b=document.getElementById('ex-'+k);b.onclick=async()=>{b.disabled=true;try{await doExport(k)}finally{b.disabled=false}}});
@@ -753,37 +1755,35 @@ async function doExport(kind){
 /* ===== หมวดหลักเกณฑ์ตามคู่มือกรมธนารักษ์ (คำสั่ง 530/2566) ===== */
 const rnd=v=>mround(v,roundStep(v)),$=id=>document.getElementById(id),num=id=>parseFloat($(id).value)||0;
 const fld=(id,l,v)=>`<div class="field"><label>${l}</label><input type="number" id="${id}" value="${v}" step="any"></div>`;
-const sel=(id,l,o,d=0)=>`<div class="field"><label>${l}</label><select class="field-select" id="${id}">${o.map((x,i)=>`<option value="${i}"${i===d?' selected':''}>${x}</option>`).join('')}</select></div>`;
-const st=r=>r.map(x=>`<div class="stat-line"><span>${x[0]}</span><span>${x[1]}</span></div>`).join('');
-const mkTab=(id,html)=>{const s=document.createElement('section');s.className='tab-panel card';s.id=id;s.innerHTML=html;document.querySelector('footer.foot').before(s)};
-const SRC='<p class="lead">ที่มา: คำสั่งกรมธนารักษ์ ที่ 530/2566 ลงวันที่ 24 กรกฎาคม 2566 — หลักเกณฑ์การประเมินราคาที่ดิน (ข้อ 1-14)</p>';
+const sel=(id,l,o,d=0)=>`<div class="field"><label>${l}</label><select id="${id}">${o.map((x,i)=>`<option value="${i}"${i===d?' selected':''}>${x}</option>`).join('')}</select></div>`;
+const st=r=>`<div class="kv-list">`+r.map(x=>`<div class="kv-row"><span>${x[0]}</span><span>${x[1]}</span></div>`).join('')+`</div>`;
+const mkTab=(id,html)=>{const s=document.createElement('section');s.className='tab-panel panel-box';s.id=id;s.innerHTML=html;document.querySelector('footer.foot').before(s)};
+const SRC='<p class="lead-txt">ที่มา: คำสั่งกรมธนารักษ์ ที่ 530/2566 ลงวันที่ 24 กรกฎาคม 2566 — หลักเกณฑ์การประเมินราคาที่ดิน (ข้อ 1-14)</p>';
 const SH=[['รูปแปลงปกติ (ข้อ 3.1)',1],['รูปแปลงธง ทางเข้าออกกว้างกว่า 8 ม. (ข้อ 3.2.1.1)',1],['รูปแปลงธง ทางเข้าออกกว้าง 2-8 ม. (ข้อ 3.2.1.2)',.75],['รูปแปลงธง ทางเข้าออกกว้างไม่เกิน 2 ม. (ข้อ 3.2.1.3)',.65],['สามเหลี่ยม ติดถนนมุมเดียว (ข้อ 3.2.2.1)',.35],['สามเหลี่ยม มีด้านใดด้านหนึ่งติดถนน (ข้อ 3.2.2.2)',.65]];
 const SHN=SH.map(x=>x[0]);
 const wire=(id,fn)=>{$(id).addEventListener('input',fn)};
 
 /* --- tab7: ค่าตัวคูณ + ปัดเศษ --- */
-mkTab('tab7',SRC+`<details class="exp" open><summary>หลักเกณฑ์ที่ใช้ (ข้อ 1, 2 และ 14)</summary><ul>
-<li><b>วัดความลึก (ข้อ 1):</b> แปลงทั่วไปวัดจากกึ่งกลางด้านที่ติดถนนถึงกึ่งกลางด้านในสุด · ถนนปลายตันวัดจากกึ่งกลางปลายถนนถึงกึ่งกลางแปลงด้านที่ลึกสุด · ถนนตัดผ่านแปลงวัดแยกแต่ละฝั่ง · รูปธงวัดแนวตั้งฉากกับถนนจากกึ่งกลางด้านติดถนนถึงสุดแปลง · สามเหลี่ยมวัดจากกึ่งกลางฐานถึงปลาย · แปลงที่มีมุมติดถนนวัดจากมุมถึงส่วนที่ลึกสุด · ติดถนนขนาบ 2 ด้านวัดจากกึ่งกลางด้านหนึ่งถึงอีกด้านหนึ่ง</li>
+mkTab('tab7',SRC+`<details class="rule-box" open><summary>หลักเกณฑ์ที่ใช้ (ข้อ 1, 2 และ 14)</summary><ul>
+<li><b>วัดความลึก (ข้อ 1):</b> แปลงทั่วไปวัดจากกึ่งกลางด้านที่ติดถนนถึงกึ่งกลางด้านในสุด · ถนนปลายตันวัดจากกึ่งกลางปลายถนนถึงกึ่งกลางแปลงด้านที่ลึกสุด · ถนนตัดผ่านแปลงวัดแยกแต่ละฝั่ง · รูปธงวัดแนวตั้งฉากกับถนนจากกึ่งกลางด้านติดถนนถึงสุดแปลง · สามเหลี่ยมวัดจากกึ่งกลางฐานถึงปลาย</li>
 <li><b>ค่าตัวคูณ (ข้อ 2):</b> ช่วงที่ 1-7 = 100, 87.50, 75.00, 62.50, 53.75, 46.88, 41.07% ขอบช่วงคือ 5/4, 9/4, 13/4, 17/4, 21/4, 25/4 เท่าของความลึกมาตรฐาน</li>
-<li><b>ข้อควรระวัง:</b> ราคาที่คำนวณได้ควรสูงกว่าราคาที่ดินไม่มีทางเข้าออกในบริเวณนั้นร้อยละ 30 (ยกเว้นที่ดินไม่มีทางเข้าออกและทาง)</li>
-<li><b>ปัดเศษ (ข้อ 14):</b> หลักสิบปัดทีละ 5 · หลักร้อยทีละ 10 · หลักพันทีละ 50 · หลักหมื่นทีละ 500 · หลักแสนทีละ 5,000 · หลักล้านทีละ 50,000 (ปัดเข้าหาค่าที่ใกล้ที่สุด)</li></ul></details>
-<div class="grid"><div><div class="side-block"><div class="two-col">${fld('c7-p','ราคาประเมินที่ดินเป็นรายหน่วย (บาท/ตร.ว.)',10000)}${fld('c7-s','ความลึกมาตรฐาน (ม.)',40)}${fld('c7-d','ความลึกแปลงที่ดิน (ม.)',80)}${fld('c7-o','ราคาที่ดินไม่มีทางเข้าออกในบริเวณ (ถ้ามี)',0)}</div></div></div>
-<div><div class="result-headline"><div class="label">ราคาประเมินหลังปัดเศษ (บาท/ตร.ว.)</div><div class="value" id="c7-r">-</div></div><div id="c7-st"></div><table class="breakdown" id="c7-t" style="margin-top:14px"></table></div></div>`);
+<li><b>ปัดเศษ (ข้อ 14):</b> หลักสิบปัดทีละ 5 · หลักร้อยทีละ 10 · หลักพันทีละ 50 · หลักหมื่นทีละ 500 · หลักแสนทีละ 5,000 · หลักล้านทีละ 50,000</li></ul></details>
+<div class="workspace-grid"><div><div class="form-card"><div class="row-2">${fld('c7-p','ราคาประเมินที่ดินเป็นรายหน่วย (บาท/ตร.ว.)',10000)}${fld('c7-s','ความลึกมาตรฐาน (ม.)',40)}${fld('c7-d','ความลึกแปลงที่ดิน (ม.)',80)}${fld('c7-o','ราคาที่ดินไม่มีทางเข้าออกในบริเวณ (ถ้ามี)',0)}</div></div></div>
+<div><div class="metric-hero"><div class="m-lbl">ราคาประเมินหลังปัดเศษ (บาท/ตร.ว.)</div><div class="m-val" id="c7-r">-</div></div><div id="c7-st"></div><table class="clean-tbl" id="c7-t" style="margin-top:14px"></table></div></div>`);
 function c7(){const p=num('c7-p'),K=num('c7-s'),D=num('c7-d'),o=num('c7-o'),t=tierOf(K,D),f=FACTORS[t],raw=p*f,fl=o*1.3,pre=Math.max(raw,fl);
 $('c7-r').textContent=fmt(rnd(pre));
 $('c7-st').innerHTML=st([['ช่วงที่',t],['ค่าตัวคูณ',(f*100).toFixed(2)+' %'],['ราคาก่อนปัดเศษ',fmt(raw)],...(o>0?[['ราคาขั้นต่ำ (ไม่มีทางเข้าออก × 1.3)',fmt(fl)]]:[]),['ปัดเศษทีละ',fmt(roundStep(pre))+' บาท']]);
-$('c7-t').innerHTML='<tr><th>ช่วงที่</th><th>ค่าตัวคูณ (%)</th><th>ความลึกแปลงไม่เกิน (ม.)</th></tr>'+[1,2,3,4,5,6,7].map(i=>`<tr${i===t?' class="merge-row"':''}><td>${i}</td><td>${(FACTORS[i]*100).toFixed(2)}</td><td>${i<7?fmt(K*(4*i+1)/4):'มากกว่า '+fmt(K*25/4)}</td></tr>`).join('')}
+$('c7-t').innerHTML='<tr><th>ช่วงที่</th><th>ค่าตัวคูณ (%)</th><th>ความลึกแปลงไม่เกิน (ม.)</th></tr>'+[1,2,3,4,5,6,7].map(i=>`<tr${i===t?' class="row-accent"':''}><td>${i}</td><td>${(FACTORS[i]*100).toFixed(2)}</td><td>${i<7?fmt(K*(4*i+1)/4):'มากกว่า '+fmt(K*25/4)}</td></tr>`).join('')}
 wire('tab7',c7);
 
 /* --- tab8: รูปแปลง + ข้อจำกัด --- */
 const CS=[['แปลงทั่วไป ไม่มีข้อจำกัดพิเศษ',1,1,1,1],['ข้อ 4 ติดเชิงลาดสะพาน/แนวกั้นระวังอันตราย เข้าออกไม่ได้ (60%)',.6,1,1,1],['ข้อ 5.1 ที่ดินใช้ประโยชน์เป็นทาง/คลอง/ทางรถไฟ (50%)',.5,0,0,0],['ข้อ 5.2 แปลงตะเข็บมีเลขที่ดิน (50%)',.5,0,0,0],['ข้อ 10 ชั้นล่างเป็นทางเข้า-ออกแปลงด้านใน (100%)',1,0,0,0],['ข้อ 11 ใต้แนวสายไฟฟ้าแรงสูง (100%)',1,1,1,1],['ข้อ 12 แปลงเป็นบ่อหรือบึง (100%)',1,1,1,1],['ข้อ 13.1 จัดสรร: แปลงปกติ/ส่วนกลาง (100%)',1,0,0,1],['ข้อ 13.2 จัดสรร: แปลงใช้ประโยชน์เป็นทาง (50%)',.5,0,0,0],['ข้อ 13.3 จัดสรร: ทะเลสาบ (50%)',.5,0,0,0],['ข้อ 13.4 จัดสรร: ตะเข็บ (50%)',.5,0,0,0]];
-mkTab('tab8',SRC+`<details class="exp" open><summary>หลักเกณฑ์ที่ใช้ (ข้อ 3, 4, 5, 10-13)</summary><ul>
-<li><b>รูปแปลงปกติ (3.1):</b> ใช้ราคาที่คำนวณได้ ไม่ปรับลด · <b>รูปธง (3.2.1):</b> ทางเข้าออกกว้างกว่า 8 ม. = 100% · 2-8 ม. = 75% · ไม่เกิน 2 ม. = 65% ของราคาหลังคูณค่าตัวคูณความลึก</li>
+mkTab('tab8',SRC+`<details class="rule-box" open><summary>หลักเกณฑ์ที่ใช้ (ข้อ 3, 4, 5, 10-13)</summary><ul>
+<li><b>รูปแปลงปกติ (3.1):</b> ไม่ปรับลด · <b>รูปธง (3.2.1):</b> ทางเข้าออกกว้างกว่า 8 ม. = 100% · 2-8 ม. = 75% · ไม่เกิน 2 ม. = 65%</li>
 <li><b>สามเหลี่ยม (3.2.2):</b> ติดถนนมุมเดียว = 35% · มีด้านใดด้านหนึ่งติดถนน = 65%</li>
-<li><b>ข้อ 4:</b> ราคา = ราคาหน่วย × ค่าตัวคูณความลึก × ร้อยละรูปแปลง × 60% · <b>ข้อ 5, 13:</b> ทาง/คลอง/ทางรถไฟ/แปลงตะเข็บ/ทะเลสาบ ใช้ 50% ของราคาหน่วย ส่วนโครงการจัดสรรไม่คิดความลึก · <b>ข้อ 10-12:</b> ทางเข้าออกด้านใน ใต้สายไฟแรงสูง และบ่อ/บึง ใช้ 100%</li>
-<li>รูปธงที่เป็นทางเข้าออกของแปลงอื่นด้วย (ข้อ 3.2.1.4) ต้องกำหนดราคาเพิ่มเป็นรายกรณี ไม่รวมในเครื่องคำนวณนี้</li></ul></details>
-<div class="grid"><div><div class="side-block"><div class="two-col">${fld('c8-p','ราคาประเมินที่ดินเป็นรายหน่วย (บาท/ตร.ว.)',10000)}${fld('c8-s','ความลึกมาตรฐาน (ม.)',40)}${fld('c8-d','ความลึกแปลงที่ดิน (ม.)',40)}${fld('c8-o','ราคาที่ดินไม่มีทางเข้าออกในบริเวณ (ถ้ามี)',0)}</div>${sel('c8-sh','รูปแปลง',SHN,0)}<div style="height:12px"></div>${sel('c8-c','ลักษณะ/ข้อจำกัดการใช้ประโยชน์',CS.map(x=>x[0]),0)}<div style="height:12px"></div></div></div>
-<div><div class="result-headline"><div class="label">ราคาประเมินหลังปัดเศษ (บาท/ตร.ว.)</div><div class="value" id="c8-r">-</div></div><div id="c8-st"></div></div></div>`);
+<li><b>ข้อ 4:</b> คูณ 60% · <b>ข้อ 5, 13:</b> ทาง/คลอง/ทางรถไฟ/แปลงตะเข็บ/ทะเลสาบ ใช้ 50% ของราคาหน่วย · <b>ข้อ 10-12:</b> ใช้ 100%</li></ul></details>
+<div class="workspace-grid"><div><div class="form-card"><div class="row-2">${fld('c8-p','ราคาประเมินที่ดินเป็นรายหน่วย (บาท/ตร.ว.)',10000)}${fld('c8-s','ความลึกมาตรฐาน (ม.)',40)}${fld('c8-d','ความลึกแปลงที่ดิน (ม.)',40)}${fld('c8-o','ราคาที่ดินไม่มีทางเข้าออกในบริเวณ (ถ้ามี)',0)}</div>${sel('c8-sh','รูปแปลง',SHN,0)}<div style="height:12px"></div>${sel('c8-c','ลักษณะ/ข้อจำกัดการใช้ประโยชน์',CS.map(x=>x[0]),0)}<div style="height:12px"></div></div></div>
+<div><div class="metric-hero"><div class="m-lbl">ราคาประเมินหลังปัดเศษ (บาท/ตร.ว.)</div><div class="m-val" id="c8-r">-</div></div><div id="c8-st"></div></div></div>`);
 function c8(){const c=CS[+$('c8-c').value],sh=SH[+$('c8-sh').value][1],f=FACTORS[tierOf(num('c8-s'),num('c8-d'))],o=num('c8-o');
 const raw=num('c8-p')*(c[2]?f:1)*(c[3]?sh:1)*c[1],fl=c[4]&&o>0?o*1.3:0,pre=Math.max(raw,fl);
 $('c8-r').textContent=fmt(rnd(pre));
@@ -792,14 +1792,13 @@ wire('tab8',c8);
 
 /* --- tab9: ติดถนนหลายด้าน ข้อ 6-7 --- */
 let n9=4;const s9=[[1000000,40,1505,0],[500000,40,1505,0],[500000,40,515,1],[400000,40,515,1]];
-mkTab('tab9',SRC+`<details class="exp" open><summary>หลักเกณฑ์ที่ใช้ (ข้อ 6 และ 7)</summary><ul>
+mkTab('tab9',SRC+`<details class="rule-box" open><summary>หลักเกณฑ์ที่ใช้ (ข้อ 6 และ 7)</summary><ul>
 <li><b>ขั้นที่ 1:</b> แต่ละด้าน ราคา = ราคาหน่วยด้านนั้น × ค่าตัวคูณตามความลึกแปลง แล้วปัดเศษ</li>
-<li><b>ขั้นที่ 2 (อัตราส่วนระยะอิทธิพล):</b> จัดด้านที่อยู่ตรงข้ามกันเป็นกลุ่มเดียวกัน · ความลึกอิทธิพลของด้าน = (ราคาหน่วยด้านนั้น ÷ ผลรวมราคาหน่วยของกลุ่ม) × ความลึกแปลง · นำไปหาค่าตัวคูณ แล้วคูณราคาหน่วย · เฉลี่ยทุกด้านแล้วปัดเศษ (ด้านที่อยู่กลุ่มเดียวโดด ๆ จะคิดเท่าขั้นที่ 1)</li>
-<li><b>ผลสุดท้าย:</b> ใช้ราคาที่สูงที่สุดระหว่างขั้นที่ 1 และขั้นที่ 2 · ติดถนน 3 ด้านให้ใช้ขั้นที่ 2 โดยด้านที่ 3 คิดตามขั้นที่ 1 (จัดไว้กลุ่มของตัวเอง)</li>
-<li>ตัวอย่างเริ่มต้นในหน้านี้คือโจทย์ 4 ด้านในคู่มือ (ผลที่ควรได้ 410,000 บาท/ตร.ว.)</li></ul></details>
-<div class="grid"><div><div class="side-select" id="c9-n"><button data-n="2">2 ด้าน</button><button data-n="3">3 ด้าน</button><button data-n="4" class="active">4 ด้าน</button></div><div id="c9-b"></div></div>
-<div><div class="result-headline"><div class="label">ราคาประเมินสุดท้าย (บาท/ตร.ว.)</div><div class="value" id="c9-r">-</div><div class="via" id="c9-v"></div></div><div id="c9-st"></div><div class="tbl-wrap" style="margin-top:14px"><table class="breakdown" id="c9-t"></table></div></div></div>`);
-function r9(){$('c9-b').innerHTML=s9.slice(0,n9).map((s,i)=>`<div class="side-block"><h3>ด้านที่ ${i+1}</h3><div class="two-col">${fld('c9-p'+i,'ราคาหน่วยที่ดิน (บาท/ตร.ว.)',s[0])}${fld('c9-k'+i,'ความลึกมาตรฐาน (ม.)',s[1])}${fld('c9-d'+i,'ความลึกแปลง (ม.)',s[2])}${sel('c9-g'+i,'กลุ่ม (ด้านตรงข้ามอยู่กลุ่มเดียวกัน)',['กลุ่ม 1','กลุ่ม 2'],s[3])}</div></div>`).join('');c9()}
+<li><b>ขั้นที่ 2 (อัตราส่วนระยะอิทธิพล):</b> จัดด้านที่อยู่ตรงข้ามกันเป็นกลุ่มเดียวกัน · ความลึกอิทธิพลของด้าน = (ราคาหน่วยด้านนั้น ÷ ผลรวมราคาหน่วยของกลุ่ม) × ความลึกแปลง · นำไปหาค่าตัวคูณ แล้วคูณราคาหน่วย · เฉลี่ยทุกด้านแล้วปัดเศษ</li>
+<li><b>ผลสุดท้าย:</b> ใช้ราคาที่สูงที่สุดระหว่างขั้นที่ 1 และขั้นที่ 2 (ตัวอย่างเริ่มต้นคือโจทย์ 4 ด้านในคู่มือ ผลลัพธ์ 410,000 บาท/ตร.ว.)</li></ul></details>
+<div class="workspace-grid"><div><div class="seg-bar" id="c9-n"><button data-n="2">2 ด้าน</button><button data-n="3">3 ด้าน</button><button data-n="4" class="active">4 ด้าน</button></div><div id="c9-b"></div></div>
+<div><div class="metric-hero"><div class="m-lbl">ราคาประเมินสุดท้าย (บาท/ตร.ว.)</div><div class="m-val" id="c9-r">-</div><div class="m-sub" id="c9-v"></div></div><div id="c9-st"></div><div class="tbl-scroll" style="margin-top:14px"><table class="clean-tbl" id="c9-t"></table></div></div></div>`);
+function r9(){$('c9-b').innerHTML=s9.slice(0,n9).map((s,i)=>`<div class="form-card"><h3>ด้านที่ ${i+1}</h3><div class="row-2">${fld('c9-p'+i,'ราคาหน่วยที่ดิน (บาท/ตร.ว.)',s[0])}${fld('c9-k'+i,'ความลึกมาตรฐาน (ม.)',s[1])}${fld('c9-d'+i,'ความลึกแปลง (ม.)',s[2])}${sel('c9-g'+i,'กลุ่ม (ด้านตรงข้ามอยู่กลุ่มเดียวกัน)',['กลุ่ม 1','กลุ่ม 2'],s[3])}</div></div>`).join('');c9()}
 function c9(){const S=[];for(let i=0;i<n9;i++){S.push({p:num('c9-p'+i),k:num('c9-k'+i),d:num('c9-d'+i),g:+$('c9-g'+i).value});s9[i]=[S[i].p,S[i].k,S[i].d,S[i].g]}
 const gs=[0,0];S.forEach(s=>gs[s.g]+=s.p);
 S.forEach(s=>{s.t1=tierOf(s.k,s.d);s.l1=rnd(s.p*FACTORS[s.t1]);s.di=gs[s.g]?s.p/gs[s.g]*s.d:0;s.t2=tierOf(s.k,s.di);s.v2=s.p*FACTORS[s.t2]});
@@ -811,14 +1810,14 @@ wire('tab9',c9);
 $('c9-n').addEventListener('click',e=>{const d=e.target.dataset.n;if(!d)return;n9=+d;[...$('c9-n').children].forEach(x=>x.classList.toggle('active',x===e.target));r9()});
 
 /* --- tab10: ถนนสองเส้นตัดผ่าน ข้อ 8 --- */
-mkTab('tab10',SRC+`<details class="exp" open><summary>หลักเกณฑ์ที่ใช้ (ข้อ 8)</summary><ul>
+mkTab('tab10',SRC+`<details class="rule-box" open><summary>หลักเกณฑ์ที่ใช้ (ข้อ 8)</summary><ul>
 <li>แปลงที่มีถนน 2 เส้นตัดผ่านแบ่งเป็น 3 ฝั่ง ให้คำนวณราคาแต่ละฝั่งตามความลึกของฝั่งนั้น แล้วเฉลี่ยทั้ง 3 ฝั่งเป็นราคาทั้งแปลง</li>
-<li>ราคาแต่ละฝั่ง = ราคาหน่วย × ค่าตัวคูณความลึก × ร้อยละรูปแปลง · ฝั่งที่ 2 (ระหว่างถนน) ให้ใช้ราคาที่สูงกว่าจากถนนด้านใดด้านหนึ่ง</li></ul></details>
-<div class="grid"><div><div class="side-block"><div class="two-col">${fld('c10-k','ความลึกมาตรฐาน (ม.)',40)}</div></div>
-<div class="side-block"><h3>ฝั่งที่ 1</h3><div class="two-col">${fld('c10-p1','ราคาหน่วย (บาท/ตร.ว.)',20000)}${fld('c10-d1','ความลึกแปลง (ม.)',40)}${fld('c10-h1','ร้อยละรูปแปลง (%)',100)}</div></div>
-<div class="side-block"><h3>ฝั่งที่ 2 (ระหว่างถนน)</h3><div class="two-col">${fld('c10-p2a','ราคาหน่วยถนน (1)',20000)}${fld('c10-p2b','ราคาหน่วยถนน (2)',20000)}${fld('c10-d2','ความลึกแปลง (ม.)',40)}${fld('c10-h2','ร้อยละรูปแปลง (%)',100)}</div></div>
-<div class="side-block"><h3>ฝั่งที่ 3</h3><div class="two-col">${fld('c10-p3','ราคาหน่วย (บาท/ตร.ว.)',20000)}${fld('c10-d3','ความลึกแปลง (ม.)',40)}${fld('c10-h3','ร้อยละรูปแปลง (%)',100)}</div></div></div>
-<div><div class="result-headline"><div class="label">ราคาประเมินทั้งแปลง (บาท/ตร.ว.)</div><div class="value" id="c10-r">-</div></div><div id="c10-st"></div></div></div>`);
+<li>ฝั่งที่ 2 (ระหว่างถนน) ให้ใช้ราคาที่สูงกว่าจากถนนด้านใดด้านหนึ่ง</li></ul></details>
+<div class="workspace-grid"><div><div class="form-card"><div class="row-2">${fld('c10-k','ความลึกมาตรฐาน (ม.)',40)}</div></div>
+<div class="form-card"><h3>ฝั่งที่ 1</h3><div class="row-3">${fld('c10-p1','ราคาหน่วย (บาท/ตร.ว.)',20000)}${fld('c10-d1','ความลึกแปลง (ม.)',40)}${fld('c10-h1','ร้อยละรูปแปลง (%)',100)}</div></div>
+<div class="form-card"><h3>ฝั่งที่ 2 (ระหว่างถนน)</h3><div class="row-2">${fld('c10-p2a','ราคาหน่วยถนน (1)',20000)}${fld('c10-p2b','ราคาหน่วยถนน (2)',20000)}${fld('c10-d2','ความลึกแปลง (ม.)',40)}${fld('c10-h2','ร้อยละรูปแปลง (%)',100)}</div></div>
+<div class="form-card"><h3>ฝั่งที่ 3</h3><div class="row-3">${fld('c10-p3','ราคาหน่วย (บาท/ตร.ว.)',20000)}${fld('c10-d3','ความลึกแปลง (ม.)',40)}${fld('c10-h3','ร้อยละรูปแปลง (%)',100)}</div></div></div>
+<div><div class="metric-hero"><div class="m-lbl">ราคาประเมินทั้งแปลง (บาท/ตร.ว.)</div><div class="m-val" id="c10-r">-</div></div><div id="c10-st"></div></div></div>`);
 function c10(){const K=num('c10-k'),v=i=>{const p=i===2?Math.max(num('c10-p2a'),num('c10-p2b')):num('c10-p'+i);return p*FACTORS[tierOf(K,num('c10-d'+i))]*num('c10-h'+i)/100};
 const a=[1,2,3].map(v),m=a.reduce((x,y)=>x+y,0)/3;$('c10-r').textContent=fmt(rnd(m));
 $('c10-st').innerHTML=st([['ราคาฝั่งที่ 1',fmt(a[0])],['ราคาฝั่งที่ 2',fmt(a[1])],['ราคาฝั่งที่ 3',fmt(a[2])],['ค่าเฉลี่ยก่อนปัดเศษ',fmt(m)]])}
@@ -826,13 +1825,12 @@ wire('tab10',c10);
 
 /* --- tab11: ใช้ประโยชน์ร่วมกัน ข้อ 9 --- */
 const UC=['ข้อ 9.1 มีรั้ว/ลักษณะคล้ายรั้ว แสดงอาณาเขตชัดเจน (ประเมินเสมือนแปลงเดียว)','ข้อ 9.2.1 ไม่มีรั้ว เจ้าของกรรมสิทธิ์รายเดียวกัน (แปลงหลังไม่ติดถนน)','ข้อ 9.2.2 มีสิ่งปลูกสร้าง เจ้าของคนละราย แปลงหลังเข้าออกผ่านแปลงหน้า'];
-mkTab('tab11',SRC+`<details class="exp" open><summary>หลักเกณฑ์ที่ใช้ (ข้อ 9)</summary><ul>
+mkTab('tab11',SRC+`<details class="rule-box" open><summary>หลักเกณฑ์ที่ใช้ (ข้อ 9)</summary><ul>
 <li><b>9.1 มีรั้วหรือคล้ายรั้ว:</b> ประเมินเสมือนแปลงเดียว วัดความลึกรวมทั้งผืน ทุกแปลงได้ราคาเท่ากัน</li>
 <li><b>9.2.1 เจ้าของรายเดียวกัน ไม่มีรั้ว:</b> แต่ละแปลงวัดความลึกของตัวเองจากถนน · ถ้าแปลงหลังได้ราคาสูงกว่าแปลงหน้า ให้ใช้เท่าแปลงหน้า</li>
-<li><b>9.2.2 เจ้าของคนละราย:</b> แปลงหลังเข้าออกผ่านแปลงหน้า ให้ประเมินแปลงหลัง 60% ของแปลงหน้า</li>
-<li>ถ้าในกลุ่มมีแปลงติดถนนหลายแปลงที่ความลึกไม่เท่ากัน ให้ใช้ราคาที่ต่ำสุดของแปลงติดถนนเป็นแปลงหน้า</li></ul></details>
-<div class="grid"><div><div class="side-block"><div class="two-col">${fld('c11-p','ราคาประเมินที่ดินเป็นรายหน่วย (บาท/ตร.ว.)',10000)}${fld('c11-k','ความลึกมาตรฐาน (ม.)',40)}${fld('c11-f','ความลึกแปลงหน้า วัดจากถนน (ม.)',40)}${fld('c11-b','ความลึกแปลงหลัง/ทั้งผืน วัดจากถนน (ม.)',80)}</div>${sel('c11-sh','รูปแปลง',SHN,0)}<div style="height:12px"></div>${sel('c11-c','กรณีการใช้ประโยชน์ร่วมกัน',UC,0)}<div style="height:12px"></div></div></div>
-<div><div class="result-headline"><div class="label">ราคาประเมินแปลงหลัง (บาท/ตร.ว.)</div><div class="value" id="c11-r">-</div></div><div id="c11-st"></div></div></div>`);
+<li><b>9.2.2 เจ้าของคนละราย:</b> แปลงหลังเข้าออกผ่านแปลงหน้า ให้ประเมินแปลงหลัง 60% ของแปลงหน้า</li></ul></details>
+<div class="workspace-grid"><div><div class="form-card"><div class="row-2">${fld('c11-p','ราคาประเมินที่ดินเป็นรายหน่วย (บาท/ตร.ว.)',10000)}${fld('c11-k','ความลึกมาตรฐาน (ม.)',40)}${fld('c11-f','ความลึกแปลงหน้า วัดจากถนน (ม.)',40)}${fld('c11-b','ความลึกแปลงหลัง/ทั้งผืน วัดจากถนน (ม.)',80)}</div>${sel('c11-sh','รูปแปลง',SHN,0)}<div style="height:12px"></div>${sel('c11-c','กรณีการใช้ประโยชน์ร่วมกัน',UC,0)}<div style="height:12px"></div></div></div>
+<div><div class="metric-hero"><div class="m-lbl">ราคาประเมินแปลงหลัง (บาท/ตร.ว.)</div><div class="m-val" id="c11-r">-</div></div><div id="c11-st"></div></div></div>`);
 function c11(){const p=num('c11-p'),k=num('c11-k'),sh=SH[+$('c11-sh').value][1],c=+$('c11-c').value,g=d=>rnd(p*FACTORS[tierOf(k,d)]*sh);
 let fr,rr;if(c===0){fr=rr=g(num('c11-b'))}else{fr=g(num('c11-f'));rr=c===1?Math.min(fr,g(num('c11-b'))):rnd(fr*.6)}
 $('c11-r').textContent=fmt(rr);$('c11-st').innerHTML=st([['ราคาแปลงหน้า',fmt(fr)],['ราคาแปลงหลัง',fmt(rr)],['แปลงหลังเทียบแปลงหน้า',fr?(rr/fr*100).toFixed(2)+' %':'-']])}
@@ -842,10 +1840,10 @@ c7();c8();c10();c11();r9();
 /* --- tab12: จำลองการวัดความลึกแปลง (ข้อ 1) --- */
 const MD={normal:['ข้อ 1.1 แปลงรูปปกติ: กึ่งกลางด้านติดถนน → กึ่งกลางด้านในสุด',[[20,0],[45,0],[45,40],[20,40]],[0,1]],triangle:['ข้อ 1.5 สามเหลี่ยมฐานติดถนน: กึ่งกลางฐาน → ปลายสามเหลี่ยม',[[15,0],[45,0],[30,50]],[0,1]],flag:['ข้อ 1.4 รูปธง: วัดแนวตั้งฉากกับถนน จากกึ่งกลางด้านติดถนน → สุดแปลง',[[20,0],[30,0],[30,25],[50,25],[50,60],[20,60]],[0,1]],corner:['ข้อ 1.6 มีมุมเดียวติดถนน: มุมที่ติดถนน → กึ่งกลางส่วนที่ลึกที่สุด',[[30,0],[55,20],[45,45],[20,35]],[0]]};
 const MK=Object.keys(MD),GR=[5,10,20];let m12='normal',V12=JSON.parse(JSON.stringify(MD.normal[1])),ppm=4,drag=null;
-mkTab('tab12',SRC+`<details class="exp" open><summary>วิธีใช้และหลักเกณฑ์ (ข้อ 1)</summary><ul><li>ลากจุดวงกลมบนรูปแปลงเพื่อปรับรูปทรง ระบบวัดความลึกตามหลักเกณฑ์ของรูปแปลงที่เลือกให้ทันที (เส้นประสีแดง) จุดที่ติดถนนเลื่อนได้เฉพาะแนวซ้าย-ขวา</li><li><b>ลดราคาตามรูปแปลง (คำนวณอัตโนมัติจากรูปที่ลาก):</b> รูปแปลงปกติ (3.1) ไม่ปรับลด · รูปธง (3.2.1) ทางเข้าออกกว้างกว่า 8 ม. = 100% · 2-8 ม. = 75% · ไม่เกิน 2 ม. = 65% · สามเหลี่ยม/มุมเดียวติดถนน (3.2.2.1) = 35% · สามเหลี่ยมที่มีด้านติดถนน (3.2.2.2) = 65% ของราคาหลังคูณค่าตัวคูณความลึก</li><li><b>ข้อจำกัดการใช้ประโยชน์:</b> เลือกได้ที่ช่องด้านขวา เช่น ข้อ 4 = 60% · ข้อ 5, 13 ทาง/คลอง/ทางรถไฟ/ตะเข็บ/ทะเลสาบ = 50% (ไม่คิดความลึก) · ข้อ 10-12 = 100% · รูปธงที่เป็นทางเข้าออกของแปลงอื่นด้วย (ข้อ 3.2.1.4) ต้องกำหนดราคาเป็นรายกรณี ไม่รวมในเครื่องคำนวณนี้</li><li>ส่งผลไปคำนวณต่อได้ด้วยปุ่มด้านล่าง</li><li>ข้อ 1.6 ระบบเลือกกึ่งกลางด้านที่อยู่ไกลที่สุดจากมุมที่ติดถนนเป็นปลายเส้นวัด ถ้าแปลงจริงต่างจากนี้ให้ตรวจสอบเพิ่มเติม</li></ul></details>
-<div class="grid" style="grid-template-columns:1.5fr .8fr"><div><svg id="s12" viewBox="0 0 800 480"></svg></div>
-<div><div class="side-block"><div style="height:2px"></div>${sel('c12-m','รูปแปลงที่ใช้วัด',MK.map(k=>MD[k][0]),0)}<div style="height:12px"></div>${sel('c12-g','มาตราส่วน: 1 ช่องกริด =',['5 ม.','10 ม.','20 ม.'],1)}<div style="height:12px"></div><div class="two-col">${fld('c12-s','ความลึกมาตรฐาน (ม.)',40)}${fld('c12-p','ราคาหน่วย (บาท/ตร.ว.)',10000)}</div><div style="height:12px"></div>${sel('c12-c','ลักษณะ/ข้อจำกัดการใช้ประโยชน์ (ข้อ 4, 5, 10-13)',CS.map(x=>x[0]),0)}<div style="height:12px"></div></div>
-<div class="result-headline"><div class="label">ความลึกแปลงที่วัดได้ (ม.)</div><div class="value" id="c12-r">-</div></div><div id="c12-st"></div><button class="carry-btn" id="c12-go" type="button">ส่งความลึกไปคำนวณค่าตัวคูณ</button> <button class="carry-btn" id="c12-go2" type="button" style="background:var(--forest);color:#fff">ส่งไปคำนวณรูปแปลงและข้อจำกัด</button></div></div>`);
+mkTab('tab12',SRC+`<details class="rule-box" open><summary>วิธีใช้และหลักเกณฑ์ (ข้อ 1)</summary><ul><li>ลากจุดวงกลมบนรูปแปลงเพื่อปรับรูปทรง ระบบวัดความลึกตามหลักเกณฑ์ของรูปแปลงที่เลือกให้ทันที (เส้นประสีแดง) จุดที่ติดถนนเลื่อนได้เฉพาะแนวซ้าย-ขวา</li><li>คำนวณเปอร์เซ็นต์ลดราคาตามรูปแปลงให้อัตโนมัติ และส่งผลไปคำนวณต่อได้ทันทีด้วยปุ่มด้านล่าง</li></ul></details>
+<div class="workspace-grid" style="grid-template-columns:1.35fr .95fr"><div><svg id="s12" viewBox="0 0 800 480"></svg></div>
+<div><div class="form-card"><div style="height:2px"></div>${sel('c12-m','รูปแปลงที่ใช้วัด',MK.map(k=>MD[k][0]),0)}<div style="height:12px"></div>${sel('c12-g','มาตราส่วน: 1 ช่องกริด =',['5 ม.','10 ม.','20 ม.'],1)}<div style="height:12px"></div><div class="row-2">${fld('c12-s','ความลึกมาตรฐาน (ม.)',40)}${fld('c12-p','ราคาหน่วย (บาท/ตร.ว.)',10000)}</div><div style="height:12px"></div>${sel('c12-c','ลักษณะ/ข้อจำกัดการใช้ประโยชน์ (ข้อ 4, 5, 10-13)',CS.map(x=>x[0]),0)}<div style="height:12px"></div></div>
+<div class="metric-hero"><div class="m-lbl">ความลึกแปลงที่วัดได้ (ม.)</div><div class="m-val" id="c12-r">-</div></div><div id="c12-st"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn-accent" id="c12-go" type="button">ส่งไปคำนวณค่าตัวคูณ →</button> <button class="btn-primary" id="c12-go2" type="button">ส่งไปรูปแปลงและข้อจำกัด →</button></div></div></div>`);
 const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],dst=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 function dep12(){const v=V12;
  if(m12==='normal'){const a=mid(v[0],v[1]),b=mid(v[2],v[3]);return{f:a,t:b,d:dst(a,b)}}
@@ -853,7 +1851,7 @@ function dep12(){const v=V12;
  if(m12==='flag'){const a=mid(v[0],v[1]);let y=0;v.forEach((p,i)=>{const q=v[(i+1)%v.length];if(p[0]===q[0])return;if(a[0]<Math.min(p[0],q[0])||a[0]>Math.max(p[0],q[0]))return;const w=p[1]+(q[1]-p[1])*(a[0]-p[0])/(q[0]-p[0]);if(w>y)y=w});return{f:a,t:[a[0],y],d:y}}
  let b=null;v.forEach((p,i)=>{if(i===0||i===v.length-1)return;const m=mid(p,v[i+1]),k=dst(v[0],m);if(!b||k>b.d)b={f:v[0],t:m,d:k}});return b}
 const X=x=>x*ppm,Y=y=>440-y*ppm;
-function draw12(){const g=40/ppm;$('s12').innerHTML=`<defs><pattern id="gp" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="var(--line)" stroke-width="1"/></pattern></defs><rect width="800" height="440" fill="url(#gp)"/><rect y="440" width="800" height="40" fill="var(--line)"/><text x="400" y="466" text-anchor="middle" font-size="16" fill="var(--muted)">ถนน</text><text x="8" y="16" font-size="12" fill="var(--muted)">1 ช่อง = ${g} ม.</text><polygon id="p12" fill="var(--forest)" fill-opacity=".22" stroke="var(--forest)" stroke-width="2.5"/><line id="l12" stroke="#D64534" stroke-width="2.5" stroke-dasharray="6 5"/><text id="t12" font-size="15" font-weight="700" fill="#D64534"></text>`+V12.map((p,i)=>`<circle data-i="${i}" r="9" fill="${MD[m12][2].includes(i)?'var(--brass)':'var(--forest)'}" stroke="#fff" stroke-width="2"/>`).join('');upd12()}
+function draw12(){const g=40/ppm;$('s12').innerHTML=`<defs><pattern id="gp" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="var(--border)" stroke-width="1"/></pattern></defs><rect width="800" height="440" fill="url(#gp)"/><rect y="440" width="800" height="40" fill="var(--surface-3)"/><text x="400" y="466" text-anchor="middle" font-size="16" font-weight="600" fill="var(--muted)">แนวถนน</text><text x="12" y="20" font-size="12" font-weight="600" fill="var(--muted)">มาตราส่วน: 1 ช่อง = ${g} ม.</text><polygon id="p12" fill="var(--primary)" fill-opacity=".22" stroke="var(--primary)" stroke-width="2.5"/><line id="l12" stroke="#D64534" stroke-width="2.5" stroke-dasharray="6 5"/><text id="t12" font-size="15" font-weight="700" fill="#D64534"></text>`+V12.map((p,i)=>`<circle data-i="${i}" r="9" fill="${MD[m12][2].includes(i)?'var(--accent)':'var(--primary)'}" stroke="#fff" stroke-width="2"/>`).join('');upd12()}
 function sr12(){const v=V12;if(m12==='normal')return[1,'รูปแปลงปกติ (ข้อ 3.1)'];if(m12==='triangle')return[.65,'สามเหลี่ยมมีด้านติดถนน (ข้อ 3.2.2.2)'];if(m12==='corner')return[.35,'ติดถนนมุมเดียว (ข้อ 3.2.2.1)'];const w=Math.abs(v[1][0]-v[0][0]);return w>8?[1,'รูปธง ทางกว้าง '+w+' ม. (เกิน 8 ม.)']:w>2?[.75,'รูปธง ทางกว้าง '+w+' ม. (2-8 ม.)']:[.65,'รูปธง ทางกว้าง '+w+' ม. (ไม่เกิน 2 ม.)']}
 function upd12(){const s=$('s12');if(!s.querySelector('#p12'))return;const r=dep12();
  s.querySelector('#p12').setAttribute('points',V12.map(p=>X(p[0])+','+Y(p[1])).join(' '));
@@ -871,25 +1869,6 @@ wire('tab12',e=>{if(e.target.id==='c12-m'){m12=MK[+e.target.value];V12=JSON.pars
 $('c12-go2').onclick=()=>{const d=Math.round(dep12().d*100)/100,w=Math.abs(V12[1][0]-V12[0][0]),i=m12==='normal'?0:m12==='triangle'?5:m12==='corner'?4:(w>8?1:w>2?2:3);$('c8-d').value=d;$('c8-s').value=num('c12-s');$('c8-p').value=num('c12-p');$('c8-sh').value=i;$('c8-c').value=$('c12-c').value;c8();switchTab('tab8')};
 $('c12-go').onclick=()=>{$('c7-d').value=Math.round(dep12().d*100)/100;$('c7-s').value=num('c12-s');$('c7-p').value=num('c12-p');c7();switchTab('tab7')};
 draw12();
-
-/* --- tab13: คู่มือการประเมินราคาทรัพย์สิน --- */
-const CH=[
-['บทที่ 1 บททั่วไป','1-1',[['1. วัตถุประสงค์','1-1'],['2. คำนิยามศัพท์','1-2'],['3. หลักการพื้นฐานทางด้านการประเมินราคาทรัพย์สินและหลักเศรษฐศาสตร์','1-4'],['3.1 หลักการพื้นฐานทางด้านการประเมินราคาทรัพย์สิน','1-4'],['3.2 หลักเศรษฐศาสตร์','1-7'],['4. กฎหมาย ระเบียบ และประกาศ เกี่ยวกับการประเมินราคาทรัพย์สิน','1-9'],['5. กฎหมายอื่น ๆ ที่เกี่ยวข้อง','1-10']]],
-['บทที่ 2 การประเมินราคาที่ดิน','2-1',[['ขั้นตอนที่ 1 จัดเตรียมข้อมูล','2-2'],['ขั้นตอนที่ 2 ประกาศพื้นที่ดำเนินการประเมินราคาที่ดิน','2-4'],['ขั้นตอนที่ 3 สำรวจสภาพที่ดิน','2-4'],['3.1 สำรวจหน่วยที่ดิน','2-5'],['3.2 สืบหาข้อมูลราคาตลาด','2-6'],['3.3 ปรับปรุงข้อมูลที่ดิน','2-7'],['ขั้นตอนที่ 4 วิเคราะห์ข้อมูลราคาตลาด','2-11'],['4.1 จัดทำตารางข้อมูลราคาตลาด (ตารางรายงานที่ 1)','2-11'],['4.2 จัดทำแผนที่วิเคราะห์ราคา','2-12'],['4.3 วิเคราะห์ราคาเป็นรายกลุ่มในตารางวิเคราะห์ราคาที่ดินเป็นรายกลุ่ม (ตารางรายงานที่ 2)','2-12'],['ขั้นตอนที่ 5 กำหนดราคาประเมินรายหน่วยที่ดิน','2-12'],['ขั้นตอนที่ 6 กำหนดราคาประเมินที่ดินแต่ละแปลง','2-17'],['ขั้นตอนที่ 7 จัดทำร่างบัญชีและแผนที่ประกอบการประเมินราคาที่ดิน','2-19'],['ขั้นตอนที่ 8 จัดทำรายงานการประเมินราคาที่ดิน','2-19']]],
-['บทที่ 3 การประเมินราคาสิ่งปลูกสร้าง และสิ่งปลูกสร้างที่ยังก่อสร้างไม่แล้วเสร็จ','3-1',[['§3.1 การประเมินราคาสิ่งปลูกสร้าง',''],['ขั้นตอนที่ 1 จัดเตรียมข้อมูล','3-1'],['ขั้นตอนที่ 2 สำรวจข้อมูลราคาค่าวัสดุก่อสร้างและค่าแรงงาน','3-2'],['ขั้นตอนที่ 3 วิเคราะห์ข้อมูล','3-2'],['ขั้นตอนที่ 4 จัดทำรายงานการประเมินราคาสิ่งปลูกสร้าง','3-3'],['§3.2 การประเมินราคาสิ่งปลูกสร้างที่ยังก่อสร้างไม่แล้วเสร็จ',''],['ขั้นตอนที่ 1 รับเรื่อง','3-4'],['ขั้นตอนที่ 2 ตรวจสอบและแจ้งผู้แทนคณะกรรมการประเมินราคาทรัพย์สินเพื่อประโยชน์แห่งรัฐประจำจังหวัด','3-5'],['ขั้นตอนที่ 3 สำรวจประเภทสิ่งปลูกสร้างและปริมาณงานที่ก่อสร้างแล้วเสร็จ','3-5'],['ขั้นตอนที่ 4 การประเมินราคาสิ่งปลูกสร้างที่ยังก่อสร้างไม่แล้วเสร็จ','3-6'],['ขั้นตอนที่ 5 จัดทำรายงานการประเมินราคาสิ่งปลูกสร้างที่ยังก่อสร้างไม่แล้วเสร็จ','3-8']]],
-['บทที่ 4 การประเมินราคาห้องชุด','4-1',[['§4.1 ห้องชุด อาคารชุดที่ได้รับการจดทะเบียนอาคารชุดตามกฎหมายว่าด้วยอาคารชุด',''],['ขั้นตอนที่ 1 รับเรื่องการกำหนดราคาประเมินห้องชุด','4-2'],['ขั้นตอนที่ 2 จัดเตรียมข้อมูล','4-2'],['ขั้นตอนที่ 3 สำรวจสภาพอาคารชุดและห้องชุด และสืบหาราคาตลาด','4-3'],['ขั้นตอนที่ 4 วิเคราะห์และกำหนดราคาประเมินห้องชุด','4-4'],['ขั้นตอนที่ 5 จัดทำรายงานการประเมินราคาห้องชุด','4-8'],['§4.2 ห้องชุด อาคารชุดที่ครบรอบการใช้บัญชี หรือเกินกว่ารอบการใช้บัญชี 4 ปี นับแต่วันประกาศ',''],['ขั้นตอนที่ 1 จัดเตรียมข้อมูล','4-9'],['ขั้นตอนที่ 2 ประกาศพื้นที่ที่จะดำเนินการ','4-10'],['ขั้นตอนที่ 3 แจ้งนิติบุคคลอาคารชุด','4-10'],['ขั้นตอนที่ 4 สำรวจสภาพอาคารชุด','4-10'],['ขั้นตอนที่ 5 วิเคราะห์และกำหนดราคาประเมินห้องชุด','4-11'],['ขั้นตอนที่ 6 จัดทำรายงานการประเมินราคาห้องชุด','4-14']]],
-['บทที่ 5 การประชุมคณะกรรมการประเมินราคาทรัพย์สินเพื่อประโยชน์แห่งรัฐประจำจังหวัด','5-1',[['1. รวบรวมเรื่องเพื่อนำเสนอคณะกรรมการประจำจังหวัดพิจารณาและกำหนดวันประชุม','5-1'],['2. จัดทำระเบียบวาระการประชุม','5-1'],['3. จัดทำและส่งหนังสือเชิญประชุมคณะกรรมการประจำจังหวัด','5-1'],['4. การประชุมคณะกรรมการประจำจังหวัด','5-2'],['5. การจัดทำรายงานการประชุม','5-2'],['6. จัดส่งรายงานการประชุมให้คณะกรรมการประจำจังหวัด','5-2']]],
-['บทที่ 6 การจัดทำประกาศบัญชีราคาประเมินทรัพย์สิน','6-1',[['1. ประกาศและบัญชีราคาประเมินที่ดิน','6-1'],['2. ประกาศและบัญชีราคาประเมินสิ่งปลูกสร้าง','6-2'],['3. ประกาศและบัญชีราคาประเมินห้องชุด','6-2'],['4. การจัดส่งบัญชีราคาประเมินทรัพย์สิน','6-2']]]];
-const APX=['ภาคผนวก 1 คำสั่งกองประเมินราคาทรัพย์สิน ที่ 3/2566 เรื่อง แต่งตั้งคณะทำงานจัดทำคู่มือการประเมินราคาที่ดิน สิ่งปลูกสร้าง และห้องชุด','ภาคผนวก 2-1 ตัวอย่างรูปแบบ ตารางข้อมูลราคาตลาด (ตารางรายงานที่ 1) · ตารางการวิเคราะห์ราคาเป็นรายกลุ่ม (ตารางรายงานที่ 2) · ตารางบัญชีรายหน่วยที่ดิน (ตารางรายงานที่ 3)','ภาคผนวก 2-2 ตัวอย่างเล่มรายงานการประเมินราคาที่ดิน','ภาคผนวก 3 คำนิยามประกอบแบบมาตรฐานสิ่งปลูกสร้าง · บัญชีเทียบเคียงสิ่งปลูกสร้าง · แบบมาตรฐานสิ่งปลูกสร้าง 69 แบบ · แบบตารางปริมาณงานจัดสร้าง · แบบแสดงรายการ ปริมาณงาน และราคา (แบบ ปร.4) · ตารางค่า Factor F · แบบสรุปประมาณราคาสิ่งปลูกสร้าง (แบบ ปร.5) · การเปรียบเทียบราคาประเมินสิ่งปลูกสร้างระหว่างรอบบัญชีปัจจุบันและรอบบัญชีที่จะประกาศใช้ · แนวทางปฏิบัติในการกำหนดราคาประเมินสิ่งปลูกสร้างที่ไม่มีราคาประเมิน','ภาคผนวก 4-1 คำอธิบายการใช้ปัจจัยตัวแปรของอาคารชุด','ภาคผนวก 4-2 การคำนวณราคาเป็นรายชั้นโดยใช้ตารางค่าตัวคูณราคาประเมินในแต่ละชั้นความสูงของอาคารชุด','ภาคผนวก 4-3 แบบฟอร์มรายงานราคาห้องชุด','ภาคผนวก 4-4 ตารางการวัดระดับความสำคัญตัวแปรที่ใช้สำหรับอาคารชุด','ภาคผนวก 4-5 ตัวอย่างรายงานการประเมินราคาห้องชุด อาคารชุดที่จะครบรอบการใช้บัญชีหรือเกินกว่ารอบการใช้บัญชี 4 ปี นับแต่วันประกาศ','ภาคผนวก 5 ตัวอย่างรูปแบบระเบียบวาระการประชุม และรายงานการประชุม','ภาคผนวก 6-1 ตัวอย่างประกาศบัญชีราคาประเมินที่ดินและแผนที่ประกอบ · บัญชีราคาประเมินที่ดิน · แผนที่ประกอบการประเมินราคาที่ดิน'];
-let CK={};try{CK=JSON.parse(localStorage.getItem('landapp_chk')||'{}')}catch(e){}
-mkTab('tab13',`<p class="lead">สรุปขั้นตอนตามสารบัญของ "คู่มือการประเมินราคาทรัพย์สิน" (เอกสารแนบท้ายคำสั่งหมายเลข 2 ตามคำสั่งกรมธนารักษ์ ที่ 530/2566 ลงวันที่ 24 กรกฎาคม 2566) ติ๊กเพื่อติดตามความคืบหน้าของงาน เลขหน้าคือหน้าในเล่มคู่มือ ใช้เปิดอ่านรายละเอียดของแต่ละขั้นตอน (ข้อมูลที่ติ๊กจะถูกจำไว้ในเบราว์เซอร์)</p>
-<div class="kpis" id="k13"></div>
-<div id="c13">${CH.map((c,ci)=>`<details class="exp"${ci===1?' open':''}><summary>${c[0]} <small style="color:var(--muted)">· เริ่มหน้า ${c[1]} · เสร็จ <span class="cnt"></span></small></summary>${c[2].map((s,si)=>s[0][0]==='§'?`<div class="grp" style="margin:12px 0 2px">${s[0].slice(1)}</div>`:`<label class="ck"><input type="checkbox" data-k="${ci}-${si}"${CK[ci+'-'+si]?' checked':''}><span>${s[0]}</span><small>หน้า ${s[1]}</small></label>`).join('')}</details>`).join('')}</div>
-<details class="exp"><summary>ภาคผนวกของคู่มือ (ตัวอย่างแบบฟอร์มและตาราง)</summary><ul>${APX.map(a=>`<li>${a}</li>`).join('')}</ul></details>`);
-function u13(){let t=0,d=0;document.querySelectorAll('#c13 details').forEach(x=>{const a=x.querySelectorAll('input').length,b=x.querySelectorAll('input:checked').length;x.querySelector('.cnt').textContent=b+'/'+a;t+=a;d+=b});
-$('k13').innerHTML=`<div class="kpi"><span>ขั้นตอนที่เสร็จแล้ว</span><b>${d}/${t}</b></div><div class="kpi hi"><span>ความคืบหน้ารวม</span><b>${t?Math.round(d/t*100):0}%</b></div>`}
-$('c13').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;CK[k]=e.target.checked;try{localStorage.setItem('landapp_chk',JSON.stringify(CK))}catch(x){}u13()});
-u13();
 
 /* --- tab14: สรุปบทเรียนสำหรับผู้เริ่มงาน --- */
 const SM=[
@@ -919,7 +1898,7 @@ calc:{h:'ลองคำนวณ: ชั้นกลางของอาคา
 {n:'บทที่ 5',t:'การประชุมคณะกรรมการประจำจังหวัด',pg:'5-1',lead:'คณะกรรมการประเมินราคาทรัพย์สินเพื่อประโยชน์แห่งรัฐประจำจังหวัดเป็นผู้พิจารณาและกำหนดราคาประเมินในเขตจังหวัด บทนี้บอกวิธีเตรียมเรื่อง การประชุม และการทำรายงานการประชุม',
 bd:[['1/2','ของกรรมการทั้งหมด = องค์ประชุมขั้นต่ำ'],['3 วัน','ส่งวาระล่วงหน้า (กรณีมีคำคัดค้าน)'],['90 วัน','ยื่นฟ้องศาลปกครองนับแต่รับแจ้งผล']],ft:'6 ขั้นตอนการประชุม',seq:1,
 fl:[['รวบรวมเรื่องและกำหนดวันประชุม','เตรียมข้อมูลเสนอคณะกรรมการ'],['จัดทำระเบียบวาระ','แจ้งทราบ รับรองรายงาน เสนอทราบ/พิจารณา'],['ส่งหนังสือเชิญประชุม','แนบวาระและเอกสารก่อนประชุม'],['ประชุมคณะกรรมการ','ครบองค์ประชุม มีผู้ทรงคุณวุฒิอย่างน้อย 1 ท่าน'],['จัดทำรายงานการประชุม','ตามระเบียบงานสารบรรณ'],['ส่งรายงานให้กรรมการ','เพื่อพิจารณารับรองรายงาน']],
-pt:['คณะกรรมการประจำจังหวัดมีอำนาจกำหนดราคาประเมินในเขตจังหวัด จัดทำบัญชีและแผนที่ประกอบ พิจารณาคำคัดค้าน และให้คำปรึกษาแก่สำนักงานธนารักษ์พื้นที่','องค์ประชุม: ต้องมีกรรมการไม่น้อยกว่า 1 ใน 2 ของทั้งหมด และมีกรรมการผู้ทรงคุณวุฒิร่วมประชุมอย่างน้อย 1 ท่าน','ตัดสินด้วยเสียงข้างมาก ถ้าเสียงเท่ากันให้ประธานออกเสียงเพิ่มอีกหนึ่งเสียง กรรมการที่มีส่วนได้เสียไม่มีสิทธิร่วมประชุมและลงมติ','ถ้ามีคำคัดค้านราคาประเมิน ส่งระเบียบวาระล่วงหน้าไม่น้อยกว่า 3 วัน และแจ้งมติพร้อมสิทธิฟ้องศาลปกครองภายใน 90 วัน','รายงานการประชุมแยกตามลักษณะเรื่อง เช่น กำหนดราคาตามรอบบัญชี การปรับปรุงแก้ไข การคัดค้านราคา และการกำหนดราคาห้องชุด'],
+pt:['คณะกรรมการประจำจังหวัดมีอำนาจกำหนดราคาประเมินในเขตจังหวัด จัดทำบัญชีและแผนที่ประกอบ พิจารณาคำคัดค้าน และให้คำปรึกษาแก่สำนักงานธนารักษ์พื้นที่','องค์ประชุม: ต้องมีกรรมการไม่น้อยกว่า 1 ใน 2 ของทั้งหมด และมีกรรมการผู้ทรงคุณวุฒิร่วมประชุมอย่างน้อย 1 ท่าน','ตัดสินด้วยเสียงข้างมาก ถ้าเสียงเท่ากันให้ประธานออกเสียงเพิ่ม กรรมการที่มีส่วนได้เสียไม่มีสิทธิร่วมประชุมและลงมติ','ถ้ามีคำคัดค้านราคาประเมิน ส่งระเบียบวาระล่วงหน้าไม่น้อยกว่า 3 วัน และแจ้งมติพร้อมสิทธิฟ้องศาลปกครองภายใน 90 วัน','รายงานการประชุมแยกตามลักษณะเรื่อง เช่น กำหนดราคาตามรอบบัญชี การปรับปรุงแก้ไข การคัดค้านราคา และการกำหนดราคาห้องชุด'],
 tip:'เรื่องที่มีคำคัดค้านต้องส่งวาระล่วงหน้าอย่างน้อย 3 วัน และหนังสือแจ้งมติต้องแจ้งสิทธิฟ้องศาลปกครองด้วย'},
 {n:'บทที่ 6',t:'การจัดทำประกาศบัญชีราคาประเมินทรัพย์สิน',pg:'6-1',lead:'เมื่อคณะกรรมการประจำจังหวัดเห็นชอบราคาประเมินแล้ว ต้องจัดทำประกาศและบัญชีราคาประเมินของแต่ละประเภททรัพย์สิน และจัดส่งบัญชีตามขั้นตอนในบทนี้ (สรุปจากหัวข้อสารบัญ)',
 bd:[['4','งานหลักของบทนี้']],ft:'4 งานหลักของบทที่ 6',seq:0,
@@ -927,30 +1906,79 @@ fl:[['ประกาศและบัญชีราคาประเมิ�
 pt:['บทนี้สั้นที่สุด มี 4 ข้อ: ประกาศและบัญชีที่ดิน สิ่งปลูกสร้าง ห้องชุด และการจัดส่งบัญชี','ตัวอย่างประกาศบัญชีราคาประเมินที่ดินและแผนที่ประกอบอยู่ในภาคผนวก 6-1','สรุปบทนี้ทำจากสารบัญ ยังไม่ได้ลงรายละเอียดเนื้อหา ควรเปิดเล่มหน้า 6-1 ถึง 6-2 ก่อนปฏิบัติงานจริง'],
 tip:'ใช้ตัวอย่างประกาศและบัญชีในภาคผนวก 6-1 เป็นต้นแบบรูปแบบเอกสาร'}];
 let s14=0;
-mkTab('tab14',`<div class="side-select" id="c14-n">${SM.map((c,i)=>`<button data-n="${i}"${i?'':' class="active"'}>${c.n}</button>`).join('')}</div><div id="c14"></div><div class="note">สรุปนี้ทำจากการอ่านเนื้อหาในคู่มือการประเมินราคาทรัพย์สิน เพื่อช่วยผู้เริ่มงานทำความเข้าใจเบื้องต้น เมื่อปฏิบัติงานจริงให้ยึดตัวเล่มคู่มือและหลักเกณฑ์ฉบับล่าสุดเป็นหลัก</div>`);
-function svg14(c){const n=c.fl.length;return `<svg viewBox="0 0 560 ${n*64}" style="width:100%;height:auto">`+c.fl.map((s,i)=>{const y=i*64+2;return `<rect x="30" y="${y}" width="500" height="48" rx="12" fill="var(--soft)" stroke="var(--line)"/><circle cx="62" cy="${y+24}" r="15" fill="${c.seq?'var(--forest)':'var(--brass)'}"/><text x="62" y="${y+29}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${i+1}</text><text x="92" y="${y+21}" font-size="15" font-weight="600" fill="var(--ink)">${s[0]}</text><text x="92" y="${y+38}" font-size="12" fill="var(--muted)">${s[1]}</text>`+(c.seq&&i<n-1?`<path d="M273 ${y+50}h14l-7 10z" fill="var(--brass)"/>`:'')}).join('')+'</svg>'}
-function r14(){const c=SM[s14];$('c14').innerHTML=`<h2 class="section-title">${c.n} ${c.t}</h2><p class="lead">${c.lead}</p><div class="kpis">${c.bd.map(b=>`<div class="kpi"><b>${b[0]}</b><span>${b[1]}</span></div>`).join('')}</div>${c.tl?`<div style="display:flex;gap:8px;margin-bottom:16px">${c.tl.map((x,i)=>`<div style="flex:${i?1:3};background:${i?'var(--brass-light)':'var(--soft)'};border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.8rem"><b>${x[0]}</b><br><span style="color:var(--muted)">${x[1]}</span></div>`).join('')}</div>`:''}<div class="grid" style="grid-template-columns:1fr 1fr"><div><h2 class="section-title">${c.ft}</h2>${svg14(c)}</div><div><h2 class="section-title">ใจความสำคัญ</h2><details class="exp" open><summary>อ่านแบบเร็ว</summary><ul>${c.pt.map(p=>`<li>${p}</li>`).join('')}</ul></details><div class="note" style="margin-top:0;border-top:0;background:var(--brass-light);border-radius:12px;padding:12px 14px;color:var(--ink)"><b>ข้อควรจำ:</b> ${c.tip}</div></div></div>${c.calc?`<div class="side-block" style="margin-top:16px"><h3>${c.calc.h}</h3><div class="two-col">${c.calc.f.map(f=>fld(f[0],f[1],f[2])).join('')}</div><div id="m-st"></div></div>`:''}<div class="note">อ้างอิง: ${c.n} ${c.t} เริ่มหน้า ${c.pg} ของคู่มือ</div>`;m14()}
+mkTab('tab14',`<div class="seg-bar" id="c14-n">${SM.map((c,i)=>`<button data-n="${i}"${i?'':' class="active"'}>${c.n}</button>`).join('')}</div><div id="c14"></div><div class="formula-note">สรุปนี้ทำจากการอ่านเนื้อหาในคู่มือการประเมินราคาทรัพย์สิน เพื่อช่วยผู้เริ่มงานทำความเข้าใจเบื้องต้น เมื่อปฏิบัติงานจริงให้ยึดตัวเล่มคู่มือและหลักเกณฑ์ฉบับล่าสุดเป็นหลัก</div>`);
+function svg14(c){const n=c.fl.length;return `<svg viewBox="0 0 560 ${n*64}" style="width:100%;height:auto">`+c.fl.map((s,i)=>{const y=i*64+2;return `<rect x="30" y="${y}" width="500" height="48" rx="12" fill="var(--surface-2)" stroke="var(--border)"/><circle cx="62" cy="${y+24}" r="15" fill="${c.seq?'var(--primary)':'var(--accent)'}"/><text x="62" y="${y+29}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${i+1}</text><text x="92" y="${y+21}" font-size="15" font-weight="600" fill="var(--ink)">${s[0]}</text><text x="92" y="${y+38}" font-size="12" fill="var(--muted)">${s[1]}</text>`+(c.seq&&i<n-1?`<path d="M273 ${y+50}h14l-7 10z" fill="var(--accent)"/>`:'')}).join('')+'</svg>'}
+function r14(){const c=SM[s14];$('c14').innerHTML=`<h2 class="sec-label">${c.n} ${c.t}</h2><p class="lead-txt">${c.lead}</p><div class="kpi-grid">${c.bd.map(b=>`<div class="kpi-card"><b>${b[0]}</b><span>${b[1]}</span></div>`).join('')}</div>${c.tl?`<div style="display:flex;gap:8px;margin-bottom:16px">${c.tl.map((x,i)=>`<div style="flex:${i?1:3};background:${i?'var(--accent-tint)':'var(--surface-2)'};border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:.8rem"><b>${x[0]}</b><br><span style="color:var(--muted)">${x[1]}</span></div>`).join('')}</div>`:''}<div class="workspace-grid" style="grid-template-columns:1fr 1fr"><div><h2 class="sec-label">${c.ft}</h2>${svg14(c)}</div><div><h2 class="sec-label">ใจความสำคัญ</h2><details class="rule-box" open><summary>อ่านแบบเร็ว</summary><ul>${c.pt.map(p=>`<li>${p}</li>`).join('')}</ul></details><div style="background:var(--accent-tint);border-radius:12px;padding:12px 14px;font-size:.84rem;color:var(--ink)"><b>ข้อควรจำ:</b> ${c.tip}</div></div></div>${c.calc?`<div class="form-card" style="margin-top:16px"><h3>${c.calc.h}</h3><div class="row-2">${c.calc.f.map(f=>fld(f[0],f[1],f[2])).join('')}</div><div id="m-st"></div></div>`:''}<div class="formula-note">อ้างอิง: ${c.n} ${c.t} เริ่มหน้า ${c.pg} ของคู่มือ</div>`;m14()}
 function m14(){const c=SM[s14].calc;if(c)$('m-st').innerHTML=st(c.run(c.f.map(f=>num(f[0]))))}
 $('c14-n').addEventListener('click',e=>{const d=e.target.dataset.n;if(d===undefined)return;s14=+d;[...$('c14-n').children].forEach(x=>x.classList.toggle('active',x===e.target));r14()});
 $('c14').addEventListener('input',m14);
 r14();
 
-/* ================= tabs switching ================= */
-function switchTab(id){
-  document.querySelectorAll('.tab-btn').forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle('active',on);if(on){document.getElementById('pageTitle').textContent=b.textContent.trim();document.getElementById('pageCat').textContent=b.dataset.cat}});
-  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active', p.id===id));
-  window.scrollTo(0,0);
+/* --- หมวดกฎหมาย: พ.ร.บ. และกฎกระทรวง --- */
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x},fd=d=>isNaN(d)?'-':d.toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'});
+function mkInfo(id,D,note){let k=0;
+ mkTab(id,`<div class="seg-bar" id="${id}-n">${D.map((c,i)=>`<button data-n="${i}"${i?'':' class="active"'}>${c.n}</button>`).join('')}</div><div id="${id}-b"></div><div class="formula-note">${note}</div>`);
+ const M=()=>{const c=D[k].calc;if(c)$(id+'-m').innerHTML=st(c.run(c.f.map(f=>f[3]?new Date($(f[0]).value):num(f[0]))))};
+ const R=()=>{const c=D[k];$(id+'-b').innerHTML=`<h2 class="sec-label">${c.n} ${c.t}</h2><p class="lead-txt">${c.lead}</p><div class="kpi-grid">${c.bd.map(b=>`<div class="kpi-card"><b>${b[0]}</b><span>${b[1]}</span></div>`).join('')}</div><div class="workspace-grid" style="grid-template-columns:1fr 1fr"><div><h2 class="sec-label">${c.ft}</h2>${svg14(c)}</div><div><h2 class="sec-label">ใจความสำคัญ</h2><details class="rule-box" open><summary>อ่านแบบเร็ว</summary><ul>${c.pt.map(p=>`<li>${p}</li>`).join('')}</ul></details><div style="background:var(--accent-tint);border-radius:12px;padding:12px 14px;font-size:.84rem;color:var(--ink)"><b>ข้อควรจำ:</b> ${c.tip}</div></div></div>${c.calc?`<div class="form-card" style="margin-top:16px"><h3>${c.calc.h}</h3><div class="row-2">${c.calc.f.map(f=>f[3]?`<div class="field"><label>${f[1]}</label><input type="date" id="${f[0]}" value="${f[2]}"></div>`:fld(f[0],f[1],f[2])).join('')}</div><div id="${id}-m"></div></div>`:''}<div class="formula-note">อ้างอิง: ${c.ref}</div>`;M()};
+ $(id+'-n').addEventListener('click',e=>{const d=e.target.dataset.n;if(d===undefined)return;k=+d;[...$(id+'-n').children].forEach(x=>x.classList.toggle('active',x===e.target));R()});
+ $(id+'-b').addEventListener('input',M);R()}
+const LAW='สรุปจากตัวบทกฎหมายที่แนบมา เพื่อช่วยผู้เริ่มงานทำความเข้าใจเบื้องต้น ไม่ใช่คำปรึกษาทางกฎหมาย เมื่อปฏิบัติงานจริงหรือมีข้อโต้แย้งให้ยึดตัวบทฉบับที่ใช้บังคับ';
+const PRB='พ.ร.บ.การประเมินราคาทรัพย์สินเพื่อประโยชน์แห่งรัฐ พ.ศ. 2562 ';
+mkInfo('tab15',[
+{n:'ม.1-6',t:'ภาพรวมและหลักการ',ref:PRB+'มาตรา 1-6',lead:'กฎหมายแม่บทที่กำหนดว่าใครประเมิน ประเมินอะไร และต้องยึดหลักอะไร (ประกาศในราชกิจจานุเบกษา 25 พฤษภาคม 2562)',bd:[['3','ประเภททรัพย์สิน: ที่ดิน สิ่งปลูกสร้าง ห้องชุด'],['3','หลักการประเมินตามมาตรา 6'],['180 วัน','เริ่มใช้หลังประกาศ']],ft:'หลักการ 3 ข้อตามมาตรา 6',seq:0,
+fl:[['วิธีประเมินเหมาะกับทรัพย์สิน','เหมาะกับประเภทและลักษณะของทรัพย์สิน'],['ยึดหลักวิชาการ','หลักประเมินราคาทรัพย์สินและเศรษฐศาสตร์'],['ชัดเจนและโปร่งใส','กระบวนการประเมินตรวจสอบได้']],
+pt:['“ทรัพย์สิน” คือที่ดิน สิ่งปลูกสร้าง และห้องชุด ที่ดินรวมถึงภูเขาและที่มีน้ำ สิ่งปลูกสร้างไม่รวมห้องชุดแต่รวมแพที่อยู่อาศัยหรือหาประโยชน์ได้ (ม.3)','วัตถุประสงค์: ราคาประเมินใช้เป็นเกณฑ์อ้างอิงหรือฐานจัดเก็บภาษีอากรและค่าธรรมเนียมจดทะเบียนสิทธิและนิติกรรม หรือใช้ประโยชน์อื่นของรัฐ (ม.5)','รัฐมนตรีว่าการกระทรวงการคลังรักษาการตามกฎหมาย มีอำนาจแต่งตั้งพนักงานเจ้าหน้าที่และออกกฎกระทรวงกับประกาศ (ม.4)','กฎหมายใช้บังคับเมื่อพ้น 180 วันนับแต่ประกาศในราชกิจจานุเบกษา (ม.2)'],tip:'ราคาประเมินเป็นฐานคิดภาษีและค่าธรรมเนียม จึงต้องมีที่มาที่ตรวจสอบได้เสมอ'},
+{n:'ม.7-17',t:'คณะกรรมการ',ref:PRB+'หมวด 2-3 มาตรา 7-17',lead:'มีคณะกรรมการ 2 ระดับ คือระดับประเทศ (วางนโยบายและระเบียบ) และระดับจังหวัด (กำหนดราคาและทำบัญชี)',bd:[['4','ผู้ทรงคุณวุฒิ (ระดับประเทศ)'],['≤ 3','ผู้ทรงคุณวุฒิ (ระดับจังหวัด)'],['3 ปี','วาระผู้ทรงคุณวุฒิ ต่อได้ไม่เกิน 2 วาระติดกัน'],['1/2','องค์ประชุมขั้นต่ำ']],ft:'โครงสร้างผู้รับผิดชอบ',seq:1,
+fl:[['คณะกรรมการประเมินราคาทรัพย์สินฯ','ประธาน ปลัดกระทรวงการคลัง · เลขานุการ อธิบดีกรมธนารักษ์'],['คณะกรรมการประจำจังหวัด','ประธาน ผู้ว่าราชการจังหวัด (กรุงเทพฯ คือปลัดกรุงเทพมหานคร)'],['ธนารักษ์พื้นที่','กรรมการและเลขานุการคณะกรรมการประจำจังหวัด']],
+pt:['ระดับประเทศ (ม.13): กำหนดนโยบาย เสนอแนะรัฐมนตรีออกกฎกระทรวง ออกระเบียบ ให้ความเห็นแก่หน่วยงานรัฐ','ระดับจังหวัด (ม.16): กำหนดราคาประเมิน จัดทำบัญชีและแผนที่ พิจารณาคำคัดค้าน ให้คำปรึกษาธนารักษ์พื้นที่','ผู้ทรงคุณวุฒิต้องมีสัญชาติไทย อายุไม่ต่ำกว่า 35 ปี และไม่มีลักษณะต้องห้าม เช่น ล้มละลาย ถูกไล่ออกเพราะทุจริต (ม.8)','ประชุมต้องมีกรรมการไม่น้อยกว่ากึ่งหนึ่ง ชี้ขาดด้วยเสียงข้างมาก เสียงเท่ากันประธานออกเสียงเพิ่ม กรรมการที่มีส่วนได้เสียไม่ร่วมประชุมและลงมติ (ม.12, 17)'],tip:'กรรมการที่มีส่วนได้เสียในเรื่องที่พิจารณา ต้องแจ้งให้ที่ประชุมทราบและงดร่วมประชุมในเรื่องนั้น'},
+{n:'ม.18-21, 27',t:'บัญชีที่ดินและสิ่งปลูกสร้าง',ref:PRB+'หมวด 4 ส่วนที่ 1 มาตรา 18-21, 27',lead:'จังหวัดกำหนดราคาและทำบัญชีตามหลักเกณฑ์ในกฎกระทรวง ประกาศทุกรอบ 4 ปี แล้วเริ่มใช้วันที่ 1 มกราคมของปีที่กำหนด',bd:[['4 ปี','รอบบัญชี'],['≥ 30 วัน','ประกาศล่วงหน้าก่อนเริ่มใช้'],['≥ 60 วัน','ปิดประกาศนับแต่เริ่มใช้'],['+1 ปี','ขยายเวลาใช้บัญชีเดิมได้สูงสุด']],ft:'ลำดับการประกาศบัญชี',seq:1,
+fl:[['กำหนดราคาและทำบัญชี','ตามหลักเกณฑ์ในกฎกระทรวง (ม.18)'],['ประกาศบัญชีทุกรอบ 4 ปี','ล่วงหน้าไม่น้อยกว่า 30 วัน (ม.19)'],['เริ่มใช้บัญชี','วันที่ 1 มกราคมของปีที่กำหนด'],['ปิดประกาศและจัดส่งบัญชี','ปิดไม่น้อยกว่า 60 วัน และส่งตามม.21']],
+pt:['ปิดประกาศที่สำนักงานธนารักษ์พื้นที่ สำนักงานที่ดินจังหวัด สำนักงานเขตหรือที่ว่าการอำเภอ และสถานที่อื่นที่เห็นสมควร','ขยายเวลาใช้บัญชีเดิมได้เมื่อจำเป็น โดยความเห็นชอบของคณะกรรมการ แต่ไม่เกิน 1 ปีนับแต่ครบ 4 ปี (ม.19)','ระหว่างรอบบัญชีเปลี่ยนแปลงหรือแก้ไขได้เมื่อจำเป็นตามสภาพเศรษฐกิจและสังคม โดยขอความเห็นชอบจากคณะกรรมการ (ม.20)','จัดส่งบัญชี: กรมธนารักษ์และกรมที่ดิน แห่งละ 1 ชุด สำนักงานที่ดินแห่งละ 2 ชุด (เฉพาะท้องที่ของตน) และต้องเปิดให้ประชาชนตรวจดูได้ (ม.21)','ประเมินใหม่ระหว่างรอบได้เมื่อราคาซื้อขายในท้องที่แตกต่างจากบัญชีตามเกณฑ์ในกฎกระทรวง หรือมีที่ดิน/สิ่งปลูกสร้างใหม่ที่ยังไม่มีราคา (ม.27)'],tip:'ต้องประกาศอย่างช้าที่สุด 30 วันก่อนวันเริ่มใช้ และปิดประกาศต่อเนื่องอย่างน้อย 60 วันนับแต่วันเริ่มใช้',
+calc:{h:'ลองคำนวณกำหนดเวลาของบัญชีรอบใหม่',f:[['l1-d','วันที่เริ่มใช้บัญชี','2027-01-01',1]],run:v=>{const s=v[0],y=new Date(s);y.setFullYear(y.getFullYear()+4);const z=new Date(y);z.setFullYear(z.getFullYear()+1);return[['ต้องประกาศอย่างช้าที่สุด',fd(addD(s,-30))],['ปิดประกาศอย่างน้อยถึง',fd(addD(s,60))],['ครบรอบ 4 ปี',fd(y)],['ขยายเวลาใช้บัญชีเดิมได้ถึงอย่างช้า',fd(z)]]}}},
+{n:'ม.22-26',t:'การคัดค้านราคาประเมิน',ref:PRB+'มาตรา 22-26 (ใช้กับห้องชุดโดยอนุโลมตามม.30)',lead:'เจ้าของที่ดิน สิ่งปลูกสร้าง หรือห้องชุด คัดค้านราคาประเมินเฉพาะของตนเองได้ต่อคณะกรรมการประจำจังหวัด ภายในเงื่อนไขเวลา',bd:[['90 วัน','ยื่นคัดค้าน'],['90 วัน','จังหวัดพิจารณาให้เสร็จ'],['เห็นด้วย','ถ้าพิจารณาไม่เสร็จตามกำหนด']],ft:'ขั้นตอนการคัดค้าน',seq:1,
+fl:[['เจ้าของยื่นคำคัดค้าน','เฉพาะราคาของตนเอง ตามแบบที่คณะกรรมการกำหนด'],['จังหวัดพิจารณา','ให้เสร็จภายใน 90 วันนับแต่ได้รับ (ม.24)'],['เห็นด้วยหรือครบกำหนด','แก้ไขราคา มีผลนับแต่วันยื่นคัดค้าน (ม.25)'],['ฟังไม่ขึ้น','ยกคำคัดค้านและแจ้งเป็นหนังสือโดยเร็ว']],
+pt:['เหตุที่ 1: พื้นที่ ลักษณะ สภาพ หรือทำเลที่ใช้กำหนดราคาไม่ถูกต้อง ยื่นภายใน 90 วันนับแต่รู้หรือควรรู้เหตุ แต่ต้องก่อนบัญชีครบรอบ (ม.23)','เหตุที่ 2: ประเมินไม่เป็นไปตามระเบียบหรือกฎกระทรวง ยื่นภายใน 90 วันนับแต่วันเริ่มใช้บัญชี (ม.23)','คณะกรรมการเรียกผู้คัดค้านมาให้ถ้อยคำหรือส่งเอกสารได้ ถ้าไม่มา/ไม่ส่ง มีอำนาจยกคำคัดค้าน (ม.24)','การคัดค้านหรือฟ้องศาลไม่ทำให้การบังคับตามบัญชีหยุดลง หากชำระภาษีหรือค่าธรรมเนียมเกินไป จะคืนเฉพาะส่วนที่เกิน (ม.26)'],tip:'ถ้าจังหวัดพิจารณาไม่เสร็จใน 90 วัน กฎหมายถือว่าเห็นด้วยกับคำคัดค้าน ต้องติดตามกำหนดเวลาให้ดี',
+calc:{h:'ลองคำนวณกำหนดเวลาการคัดค้าน',f:[['l2-a','วันที่เริ่มใช้บัญชี','2027-01-01',1],['l2-b','วันที่เจ้าของรู้หรือควรรู้เหตุ','2027-03-01',1],['l2-c','วันที่ยื่นคำคัดค้าน','2027-03-15',1]],run:v=>[['ยื่นคัดค้านเหตุที่ 1 ได้ถึง',fd(addD(v[1],90))+' (และต้องก่อนบัญชีครบรอบ)'],['ยื่นคัดค้านเหตุที่ 2 ได้ถึง',fd(addD(v[0],90))],['จังหวัดต้องพิจารณาให้เสร็จภายใน',fd(addD(v[2],90))]]}},
+{n:'ม.28-30',t:'บัญชีราคาห้องชุด',ref:PRB+'หมวด 4 ส่วนที่ 2 มาตรา 28-30',lead:'ห้องชุดเริ่มประเมินเมื่อสำนักงานที่ดินรับจดทะเบียนอาคารชุด โดยใช้หลักเกณฑ์ตามกฎกระทรวง และบัญชีมีอายุใช้ได้ไม่เกิน 4 ปี',bd:[['≤ 4 ปี','อายุบัญชีห้องชุดนับแต่ประกาศ'],['ใช้เดิมต่อ','ถ้าครบแล้วยังไม่ประกาศใหม่']],ft:'ลำดับงานด้านห้องชุด',seq:1,
+fl:[['สำนักงานที่ดินรับจดทะเบียนอาคารชุด','ส่งเอกสารให้คณะกรรมการประจำจังหวัด (ม.28)'],['กำหนดราคาและทำบัญชีห้องชุด','ตามหลักเกณฑ์ในกฎกระทรวง'],['ประกาศบัญชีห้องชุด','ใช้ได้ไม่เกิน 4 ปีนับแต่วันประกาศ (ม.29)'],['ครบกำหนดแล้วยังไม่ประกาศใหม่','ใช้บัญชีเดิมไปพลางก่อน']],
+pt:['การปิดประกาศ การเปลี่ยนแปลง/แก้ไขบัญชี การจัดส่ง และการคัดค้านราคาห้องชุด ใช้หลักเดียวกับที่ดินโดยอนุโลม (ม.30)','ห้องชุดไม่มีกำหนดวันเริ่มใช้ 1 มกราคมเหมือนที่ดิน แต่นับอายุบัญชีจากวันที่ประกาศ','รายละเอียดวิธีกำหนดราคาอยู่ในกฎกระทรวงห้องชุด พ.ศ. 2563 (ดูหน้าถัดไปในหมวดนี้)'],tip:'อายุบัญชีห้องชุดนับจากวันที่ประกาศ ส่วนบัญชีที่ดินและสิ่งปลูกสร้างเริ่มใช้ 1 มกราคม'},
+{n:'ม.31-38',t:'ผู้ปฏิบัติงานและบทเฉพาะกาล',ref:PRB+'หมวด 5 และบทเฉพาะกาล มาตรา 31-38',lead:'กำหนดอำนาจของผู้ออกไปสำรวจ ข้อควรปฏิบัติเมื่อเข้าพื้นที่ และการเปลี่ยนผ่านจากบัญชีราคาประเมินทุนทรัพย์เดิม',bd:[['7 วัน','แจ้งล่วงหน้าเป็นหนังสือก่อนเข้าที่ดิน'],['2 ปี','เริ่มใช้บัญชีครั้งแรกให้เป็นวันเดียวกันทุกจังหวัด']],ft:'ขั้นตอนเข้าสำรวจพื้นที่ (ม.31-32)',seq:1,
+fl:[['แจ้งเจ้าของเป็นหนังสือ','ล่วงหน้าไม่น้อยกว่า 7 วัน'],['เข้าสำรวจที่ดิน','ช่วงพระอาทิตย์ขึ้นถึงตก หรือเวลาทำการ'],['แสดงบัตรประจำตัว','ตามแบบที่รัฐมนตรีประกาศกำหนด (ม.32)'],['เข้าสิ่งปลูกสร้างหรือห้องชุด','ต้องได้รับความยินยอมของเจ้าของ/ผู้ครอบครอง']],
+pt:['พนักงานเจ้าหน้าที่สอบถามหรือมีหนังสือเรียกบุคคลมาให้ข้อเท็จจริงและแสดงเอกสารได้ (ม.31)','ผู้ปฏิบัติงานเป็นเจ้าพนักงานตามประมวลกฎหมายอาญา (ม.33)','บทเฉพาะกาล: การเริ่มใช้บัญชีครั้งแรกให้ทุกจังหวัดกำหนดวันเดียวกันภายใน 2 ปี ระหว่างนั้นใช้บัญชีราคาประเมินทุนทรัพย์เดิมตามประมวลกฎหมายที่ดินไปพลางก่อน (ม.34-35)'],tip:'การเข้าสิ่งปลูกสร้างหรือห้องชุด ต้องได้รับความยินยอมก่อนเสมอ แม้มีผู้อยู่อาศัยหรือไม่ก็ตาม'}],LAW);
+
+const KKR='กฎกระทรวงการกำหนดราคาประเมินห้องชุดและการจัดทำบัญชีราคาประเมินห้องชุด พ.ศ. 2563 ';
+mkInfo('tab16',[
+{n:'ข้อ 1, 4-6',t:'ความหมายและ 3 วิธีประเมิน',ref:KKR+'ข้อ 1, 4, 5, 6',lead:'ออกตามพ.ร.บ. (ลงวันที่ 24 กรกฎาคม 2563 ประกาศ 31 กรกฎาคม 2563) กำหนดวิธีกำหนดราคาห้องชุดและการทำบัญชี โดยให้ใช้ข้อมูลราคาตลาดเป็นหลัก',bd:[['3','วิธีประเมินห้องชุด'],['ก่อน-หลัง','เปรียบเทียบตลาด → รายได้ → ต้นทุน']],ft:'3 วิธีประเมิน (เลือกตามลำดับ)',seq:1,
+fl:[['วิธีเปรียบเทียบราคาตลาด','ใช้ก่อน นำข้อมูลห้องชุดใกล้เคียงมาเทียบ'],['วิธีรายได้','Direct Capitalization หรือ DCF จากศักยภาพสร้างรายได้'],['วิธีต้นทุน','ที่ดิน + สิ่งปลูกสร้างที่หักค่าเสื่อมแล้ว']],
+pt:['“ข้อมูลราคาตลาด” คือข้อมูลซื้อขายห้องชุดที่เกิดตามปกติ เช่น ซื้อขายจดทะเบียน สัญญาจะซื้อจะขาย เสนอขาย สอบทาน และค่าเช่า (ข้อ 1)','ถ้ามีข้อมูลตลาดของห้องชุดในอาคารนั้น ให้ใช้ข้อมูลนั้นกำหนดราคา (ข้อ 4)','ถ้าไม่มีหรือไม่พอ ให้เลือกวิธีเปรียบเทียบตลาดก่อน ถ้าใช้ไม่ได้ให้ใช้วิธีรายได้หรือต้นทุนตามลำดับ (ข้อ 4)','วิธีต้นทุน: ประเมินที่ดินด้วยวิธีเปรียบเทียบตลาด ส่วนสิ่งปลูกสร้างอาจใช้ Comparative Unit, Unit-in-Place หรือ Quantity Survey (ข้อ 1)','อาคารชุดที่มีหลายอาคารให้กำหนดราคาแยกรายอาคาร (ข้อ 5) และสิ่งปลูกสร้างหรือที่ดินที่จัดไว้ให้เป็นของเจ้าของห้องชุดแต่ละราย ให้กำหนดราคาแยกต่างหาก (ข้อ 6)'],tip:'ลำดับการเลือกวิธีมีผลต่อความถูกต้อง ต้องเริ่มจากข้อมูลตลาดก่อนเสมอ'},
+{n:'ข้อ 2-3, 7-8',t:'ขั้นตอนและเอกสาร',ref:KKR+'ข้อ 2, 3, 7, 8',lead:'เมื่อคณะกรรมการประจำจังหวัดได้รับเอกสารการจดทะเบียนอาคารชุด ต้องสำรวจ วิเคราะห์ ทำรายงาน และจัดทำบัญชี',bd:[['6','ด้านที่ต้องสำรวจ'],['บาท/ตร.ม.','หน่วยราคาในบัญชี']],ft:'ลำดับงาน',seq:1,
+fl:[['รับเอกสารจดทะเบียนอาคารชุด','จากสำนักงานที่ดิน'],['สำรวจอาคารและสืบราคาตลาด','ตามหัวข้อในข้อ 2'],['วิเคราะห์และกำหนดราคา','ข้อ 3-4'],['จัดทำรายงานการประเมิน','ข้อ 7'],['จัดทำบัญชีราคาประเมินห้องชุด','ประธานกรรมการจังหวัดลงนาม (ข้อ 8)']],
+pt:['ข้อ 2 ต้องสำรวจอย่างน้อย: ทำเลที่ตั้ง, คุณภาพอาคารและห้องชุด, สิ่งอำนวยความสะดวก, สภาพแวดล้อม, การใช้ประโยชน์ของอาคารชุด, รายละเอียดภายในห้องชุด','ข้อ 7 รายงานอย่างน้อยต้องมี: ชื่ออาคารชุด ที่ตั้ง แผนที่สังเขป สรุปผลวิเคราะห์ ราคาประเมินห้องชุด และราคาสิ่งปลูกสร้าง/ที่ดินที่จัดไว้ให้เจ้าของห้องชุด','ข้อ 8 บัญชีอย่างน้อยต้องมี: ชื่ออาคารชุด ท้องที่ ราคาประเมิน (บาทต่อตารางเมตร) และการใช้ประโยชน์ของห้องชุดแต่ละชั้น','ประธานกรรมการประจำจังหวัดเป็นผู้ลงนามในบัญชี'],tip:'ราคาในบัญชีห้องชุดใช้หน่วยบาทต่อตารางเมตร และต้องระบุการใช้ประโยชน์ของแต่ละชั้นด้วย'},
+{n:'ข้อ 9-10',t:'ประเมินใหม่ระหว่างรอบบัญชี',ref:KKR+'ข้อ 9, 10',lead:'ไม่ต้องรอครบรอบบัญชี หากอาคารชุดใดมีการซื้อขายมากพอและราคาซื้อขายต่างจากบัญชีมากพอ คณะกรรมการจังหวัดกำหนดราคาใหม่ได้',bd:[['≥ 30%','ห้องชุดที่มีการซื้อขายของทั้งอาคาร'],['> 15%','ราคาเฉลี่ยซื้อขายต่างจากราคาในบัญชี']],ft:'เงื่อนไขประเมินใหม่ (ต้องครบทั้งสองข้อ)',seq:1,
+fl:[['ตรวจสัดส่วนห้องชุดที่ซื้อขาย','ตั้งแต่ 30% ของห้องชุดทั้งหมด'],['ตรวจส่วนต่างของราคา','ราคาเฉลี่ยซื้อขายจดทะเบียนต่างจากบัญชีเกิน 15%'],['เข้าเกณฑ์ทั้งสองข้อ','คณะกรรมการจังหวัดกำหนดราคาใหม่'],['แก้ไขและทำบัญชีใหม่','ไม่ต้องรอครบรอบการใช้บัญชี']],
+pt:['ใช้ราคาเฉลี่ยของราคาซื้อขายจดทะเบียนของห้องชุดที่มีการซื้อขาย เทียบกับราคาประเมินตามบัญชีที่ใช้อยู่ (ข้อ 9)','ข้อ 10 อนุญาตให้ทำล่วงหน้า: สืบหารายชื่ออาคารชุดที่ครบหรือเกินรอบบัญชี (ม.29) แล้วกำหนดราคา ทำรายงาน และบัญชีใหม่ก่อนถึงรอบได้ โดยใช้ข้อ 2, 4, 5, 6, 7, 8 โดยอนุโลม','เครื่องคำนวณด้านล่างตีความ “ต่างเกิน 15%” เป็นต่างกันทั้งสูงกว่าหรือต่ำกว่าบัญชี โดยใช้ราคาในบัญชีเป็นฐาน'],tip:'ต้องเข้าเกณฑ์ทั้งสองข้อพร้อมกัน คือซื้อขายตั้งแต่ 30% และราคาต่างเกิน 15% จึงจะประเมินใหม่ระหว่างรอบได้',
+calc:{h:'ตรวจเงื่อนไขการประเมินห้องชุดใหม่',f:[['k9-t','จำนวนห้องชุดทั้งหมดในอาคารชุด',200],['k9-s','จำนวนห้องชุดที่มีการซื้อขาย',70],['k9-a','ราคาเฉลี่ยซื้อขายจดทะเบียน (บาท/ตร.ม.)',75000],['k9-l','ราคาประเมินตามบัญชี (บาท/ตร.ม.)',60000]],run:v=>{const p=v[0]?v[1]/v[0]*100:0,d=v[3]?(v[2]-v[3])/v[3]*100:0,ok=p>=30&&Math.abs(d)>15;return[['สัดส่วนห้องชุดที่ซื้อขาย',p.toFixed(1)+' %  '+(p>=30?'(ถึงเกณฑ์ 30%)':'(ไม่ถึง 30%)')],['ราคาซื้อขายต่างจากบัญชี',(d>=0?'+':'')+d.toFixed(1)+' %  '+(Math.abs(d)>15?'(เกิน 15%)':'(ไม่เกิน 15%)')],['ผล',ok?'✓ เข้าเกณฑ์ประเมินใหม่ระหว่างรอบ':'✕ ยังไม่เข้าเกณฑ์']]}}}],LAW);
+
+/* --- โหมดมืด/สว่าง --- */
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  try{localStorage.setItem('landapp_theme',t)}catch(e){}
+  $('thm').textContent = t==='dark' ? '☀️' : '🌙';
 }
-document.querySelectorAll('.tab-btn').forEach(btn=>{
-  btn.addEventListener('click', ()=>switchTab(btn.dataset.tab));
-});
+let th=null;try{th=localStorage.getItem('landapp_theme')}catch(e){}
+if(!th)th=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+applyTheme(th);$('thm').onclick=()=>applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
 
 /* ================= init ================= */
+initTab17();
+calcTab17();
 renderSideBlocks();
 calcTab2();
 calcTab3();
 calcTab4();
-render5();render6();switchTab('tab1');
+render5();
+render6();
+switchTab('tab17');
 </script>
 </body>
 </html>
