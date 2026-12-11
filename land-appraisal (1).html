@@ -8,25 +8,25 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #F4F6F5;
+  --bg: #F4F7F5;
   --surface: #FFFFFF;
   --surface-2: #F8FAF9;
   --surface-3: #EEF3F0;
   --ink: #111C17;
   --ink-soft: #4A5A52;
   --muted: #6C7D74;
-  --border: #E2E8E5;
+  --border: #E4EBE7;
   --primary: #145338;
   --primary-light: #1D6F4C;
-  --primary-tint: #E7F3ED;
+  --primary-tint: #EBF5F0;
   --accent: #C8921E;
   --accent-tint: #FDF6E3;
   --danger: #C0392B;
   --danger-tint: #FDEDEC;
   --hero-grad: linear-gradient(135deg, #0D3B27 0%, #186443 100%);
   --shadow-xs: 0 1px 2px rgba(17, 28, 23, 0.04);
-  --shadow-sm: 0 4px 12px rgba(17, 28, 23, 0.05);
-  --shadow-md: 0 10px 30px rgba(17, 28, 23, 0.08);
+  --shadow-sm: 0 4px 14px rgba(17, 28, 23, 0.04);
+  --shadow-md: 0 10px 28px rgba(17, 28, 23, 0.08);
   --radius-xl: 22px;
   --radius-lg: 16px;
   --radius-md: 11px;
@@ -51,8 +51,8 @@
   --danger-tint: #2B1513;
   --hero-grad: linear-gradient(135deg, #0A291C 0%, #1A6243 100%);
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
   color-scheme: dark;
 }
 
@@ -92,6 +92,8 @@ body {
   display: flex;
   align-items: center;
   gap: 12px;
+  cursor: pointer;
+  user-select: none;
 }
 .brand-badge {
   width: 38px;
@@ -183,7 +185,7 @@ body {
   font-size: 0.82rem;
   font-weight: 600;
   height: 36px;
-  padding: 0 12px;
+  padding: 0 13px;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface);
@@ -192,6 +194,15 @@ body {
   transition: 0.15s;
 }
 .icon-btn:hover { border-color: var(--primary); color: var(--primary); }
+.icon-btn.primary-outline {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  color: var(--primary);
+  background: var(--primary-tint);
+}
+.icon-btn.primary-outline:hover {
+  background: var(--primary);
+  color: #fff;
+}
 .icon-btn:disabled { opacity: 0.5; cursor: wait; }
 
 /* Sub-Navigation Pill Strip */
@@ -199,6 +210,7 @@ body {
   background: var(--surface-2);
   border-top: 1px solid var(--border);
 }
+.sub-nav-wrap.hidden { display: none; }
 .sub-nav {
   max-width: 1360px;
   margin: 0 auto;
@@ -248,7 +260,7 @@ body {
 .container {
   max-width: 1360px;
   margin: 0 auto;
-  padding: 24px clamp(16px, 3vw, 32px) 64px;
+  padding: 26px clamp(16px, 3vw, 32px) 64px;
 }
 
 .page-head {
@@ -257,24 +269,216 @@ body {
   align-items: flex-end;
   gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 .page-head small {
   display: inline-block;
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  color: var(--primary);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin-bottom: 2px;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+  margin-bottom: 4px;
 }
 .page-head h1 {
   margin: 0;
-  font-size: 1.55rem;
+  font-size: 1.68rem;
   font-weight: 700;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
 }
-.export-group { display: flex; gap: 8px; }
+.export-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ================= INDEX / DASHBOARD STYLES ================= */
+.dash-section-title {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.quick-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  font: inherit;
+  color: var(--ink);
+  position: relative;
+}
+.quick-card:hover {
+  border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+.quick-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.quick-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--primary-tint);
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  transition: 0.2s;
+}
+.quick-card:hover .quick-icon {
+  background: var(--primary);
+  color: #fff;
+}
+.quick-arrow {
+  color: var(--muted);
+  transition: transform 0.2s, color 0.2s;
+}
+.quick-card:hover .quick-arrow {
+  color: var(--primary);
+  transform: translateX(4px);
+}
+.quick-card b {
+  font-size: 0.98rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  display: block;
+}
+.quick-card p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+/* History Section */
+.history-empty {
+  text-align: center;
+  padding: 36px 20px;
+  background: var(--surface-2);
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.history-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+.hist-item {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 15px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: 0.15s;
+}
+.hist-item:hover { border-color: var(--primary); }
+.hist-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.hist-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--primary-tint);
+  padding: 2px 9px;
+  border-radius: 99px;
+}
+.hist-date { font-size: 0.72rem; color: var(--muted); }
+.hist-val { font-size: 1.25rem; font-weight: 700; color: var(--ink); }
+.hist-desc { font-size: 0.8rem; color: var(--ink-soft); }
+.hist-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.hist-open {
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.hist-open:hover { text-decoration: underline; }
+.hist-del {
+  font: inherit;
+  font-size: 0.76rem;
+  color: var(--danger);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.hist-del:hover { background: var(--danger-tint); }
+
+/* All Tools Directory on Index */
+.dir-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+.dir-col {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 18px;
+}
+.dir-col h4 {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.dir-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  padding: 7px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.dir-link:hover { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-xs); }
 
 /* Workspace Split Grid */
 .tab-panel { display: none; }
@@ -292,7 +496,7 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
-  padding: 24px;
+  padding: 26px;
   box-shadow: var(--shadow-sm);
 }
 
@@ -643,6 +847,9 @@ details.rule-box ul { margin: 8px 0 0; padding-left: 20px; color: var(--ink-soft
 
 footer.foot { margin-top: 32px; font-size: 0.78rem; color: var(--muted); text-align: center; }
 
+@media (max-width: 1080px) {
+  .quick-grid { grid-template-columns: repeat(2, 1fr); }
+}
 @media (max-width: 960px) {
   .workspace-grid { grid-template-columns: 1fr; }
   .sticky-col { position: static; }
@@ -650,7 +857,7 @@ footer.foot { margin-top: 32px; font-size: 0.78rem; color: var(--muted); text-al
   .cat-nav { order: 3; width: 100%; }
 }
 @media (max-width: 600px) {
-  .row-2, .row-3, .row-4 { grid-template-columns: 1fr; }
+  .quick-grid, .row-2, .row-3, .row-4 { grid-template-columns: 1fr; }
   .panel-box { padding: 18px; }
 }
 </style>
@@ -674,7 +881,7 @@ footer.foot { margin-top: 32px; font-size: 0.78rem; color: var(--muted); text-al
 <!-- ================= TOP NAVIGATION HEADER ================= -->
 <header class="app-header">
   <div class="header-top">
-    <div class="brand">
+    <div class="brand" onclick="switchTab('tab0')" title="กลับหน้าแรก">
       <div class="brand-badge">
         <svg width="22" height="22" viewBox="0 0 42 42">
           <circle cx="21" cy="21" r="14" fill="none" stroke="currentColor" stroke-width="2.2"/>
@@ -688,15 +895,19 @@ footer.foot { margin-top: 32px; font-size: 0.78rem; color: var(--muted); text-al
       </div>
     </div>
 
-    <!-- 4 Primary Categories -->
+    <!-- Primary Categories including Home/Index -->
     <nav class="cat-nav" id="catNav">
-      <button class="cat-btn active" data-group="calc">
+      <button class="cat-btn active" data-group="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        หน้าแรก
+      </button>
+      <button class="cat-btn" data-group="calc">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8M8 14h4M8 18h4M16 14v4"/></svg>
         คำนวณราคาประเมิน
       </button>
       <button class="cat-btn" data-group="gis">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
-        ที่ราชพัสดุ & ตรวจพื้นที่
+        ที่ราชพัสดุ & GIS
       </button>
       <button class="cat-btn" data-group="rules">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
@@ -719,7 +930,7 @@ footer.foot { margin-top: 32px; font-size: 0.78rem; color: var(--muted); text-al
   </div>
 
   <!-- Sub-navigation Pills -->
-  <div class="sub-nav-wrap">
+  <div class="sub-nav-wrap hidden" id="subNavWrap">
     <div class="sub-nav" id="subNav"></div>
   </div>
 </header>
@@ -728,10 +939,14 @@ footer.foot { margin-top: 32px; font-size: 0.78rem; color: var(--muted); text-al
 <main class="container">
   <div class="page-head">
     <div>
-      <small id="pageCat">คำนวณราคาประเมิน</small>
-      <h1 id="pageTitle">คำนวณราคาประเมินรายแปลง</h1>
+      <small id="pageCat">พื้นที่ทำงาน</small>
+      <h1 id="pageTitle">แดชบอร์ดและประวัติที่บันทึก</h1>
     </div>
-    <div class="export-group" id="exp">
+    <div class="export-group" id="exp" style="display:none;">
+      <button class="icon-btn primary-outline" id="btn-save-hist" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        บันทึกประวัติ
+      </button>
       <button class="icon-btn" id="ex-pdf" type="button">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
         ส่งออก PDF
@@ -745,8 +960,69 @@ footer.foot { margin-top: 32px; font-size: 0.78rem; color: var(--muted); text-al
 
   <div id="toast"></div>
 
+  <!-- ================= TAB 0: INDEX / DASHBOARD ================= -->
+  <section class="tab-panel active" id="tab0">
+    <div class="panel-box">
+      <div class="dash-section-title">เครื่องมือหลักที่ใช้บ่อย</div>
+      <div class="quick-grid">
+        <button class="quick-card" onclick="switchTab('tab3')">
+          <div class="quick-card-top">
+            <div class="quick-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8M8 14h4M8 18h4M16 14v4"/></svg>
+            </div>
+            <svg class="quick-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </div>
+          <b>โปรแกรมคำนวณราคาประเมิน</b>
+          <p>คำนวณราคาต่อ ตร.ว. และทั้งแปลงตามรูปแปลงและระยะความลึก</p>
+        </button>
+
+        <button class="quick-card" onclick="switchTab('tab5')">
+          <div class="quick-card-top">
+            <div class="quick-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            </div>
+            <svg class="quick-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </div>
+          <b>ที่ดินจากบัญชีแนบท้าย</b>
+          <p>ตารางคำนวณหลายแปลงพร้อมบันทึกอัตโนมัติและส่งออก Excel</p>
+        </button>
+
+        <button class="quick-card" onclick="switchTab('tab12')">
+          <div class="quick-card-top">
+            <div class="quick-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            </div>
+            <svg class="quick-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </div>
+          <b>จำลองการวัดความลึกแปลง</b>
+          <p>ลากจุดมุมแปลงบนกริดมาตราส่วนเพื่อวัดความลึกตามข้อ 1</p>
+        </button>
+
+        <button class="quick-card" onclick="switchTab('tab17')">
+          <div class="quick-card-top">
+            <div class="quick-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            </div>
+            <svg class="quick-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </div>
+          <b>ราคาสิ่งปลูกสร้าง & ค่าเสื่อม</b>
+          <p>คำนวณราคาประเมินสิ่งปลูกสร้างมาตรฐานและหักค่าเสื่อมราคาตามอายุ</p>
+        </button>
+      </div>
+
+      <div class="dash-section-title" style="margin-top:8px;">
+        <span>ประวัติการประเมินที่บันทึกไว้ (<span id="histCount">0</span>)</span>
+        <button class="hist-del" id="clearHistBtn" style="display:none;" onclick="clearHistory()">ล้างประวัติทั้งหมด</button>
+      </div>
+      <div id="histContainer"></div>
+
+      <div class="dash-section-title" style="margin-top:28px;">สารบัญเครื่องมือทั้งหมด</div>
+      <div class="dir-grid" id="allToolsDir"></div>
+    </div>
+  </section>
+
   <!-- ================= TAB 3: โปรแกรมคำนวณราคาประเมิน ================= -->
-  <section class="tab-panel active" id="tab3">
+  <section class="tab-panel" id="tab3">
     <div class="workspace-grid">
       <div class="panel-box">
         <h2 class="sec-label">1. ข้อมูลเนื้อที่ดิน</h2>
@@ -1021,6 +1297,13 @@ footer.foot { margin-top: 32px; font-size: 0.78rem; color: var(--muted); text-al
 /* ================= NAVIGATION ARCHITECTURE ================= */
 const NAV_SCHEMA = [
   {
+    id: 'home',
+    label: 'พื้นที่ทำงาน',
+    items: [
+      { tab: 'tab0', label: 'แดชบอร์ดและประวัติที่บันทึก' }
+    ]
+  },
+  {
     id: 'calc',
     label: 'คำนวณราคาประเมิน',
     items: [
@@ -1062,14 +1345,18 @@ const NAV_SCHEMA = [
   }
 ];
 
-let activeGroup = 'calc';
-let activeTab = 'tab3';
+let activeGroup = 'home';
+let activeTab = 'tab0';
 
 function renderSubNav(groupId) {
   const grp = NAV_SCHEMA.find(g => g.id === groupId);
-  if (!grp) return;
-  const subNav = document.getElementById('subNav');
-  subNav.innerHTML = grp.items.map(it => `
+  const wrap = document.getElementById('subNavWrap');
+  if (!grp || grp.id === 'home') {
+    wrap.classList.add('hidden');
+    return;
+  }
+  wrap.classList.remove('hidden');
+  document.getElementById('subNav').innerHTML = grp.items.map(it => `
     <button class="sub-pill ${it.tab === activeTab ? 'active' : ''}" data-tab="${it.tab}">
       <span>${it.label}</span>
       ${it.badge ? `<span class="pill-tag">${it.badge}</span>` : ''}
@@ -1077,14 +1364,26 @@ function renderSubNav(groupId) {
   `).join('');
 }
 
+function renderDirectory() {
+  const dir = document.getElementById('allToolsDir');
+  dir.innerHTML = NAV_SCHEMA.filter(g => g.id !== 'home').map(g => `
+    <div class="dir-col">
+      <h4>${g.label}</h4>
+      ${g.items.map(it => `
+        <button class="dir-link" onclick="switchTab('${it.tab}')">
+          <span>${it.label}</span>
+          ${it.badge ? `<span class="pill-tag">${it.badge}</span>` : ''}
+        </button>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
 document.getElementById('catNav').addEventListener('click', (e) => {
   const btn = e.target.closest('.cat-btn');
   if (!btn) return;
-  const grpId = btn.dataset.group;
-  const grp = NAV_SCHEMA.find(g => g.id === grpId);
-  if (grp && grp.items.length) {
-    switchTab(grp.items[0].tab);
-  }
+  const grp = NAV_SCHEMA.find(g => g.id === btn.dataset.group);
+  if (grp && grp.items.length) switchTab(grp.items[0].tab);
 });
 
 document.getElementById('subNav').addEventListener('click', (e) => {
@@ -1092,6 +1391,8 @@ document.getElementById('subNav').addEventListener('click', (e) => {
   if (!pill) return;
   switchTab(pill.dataset.tab);
 });
+
+const SAVEABLE_TABS = ['tab3', 'tab17', 'tab1', 'tab2', 'tab4'];
 
 function switchTab(tabId) {
   activeTab = tabId;
@@ -1105,8 +1406,103 @@ function switchTab(tabId) {
     document.getElementById('pageTitle').textContent = item ? item.label : '';
   }
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+  document.getElementById('exp').style.display = tabId === 'tab0' ? 'none' : 'flex';
+  document.getElementById('btn-save-hist').style.display = SAVEABLE_TABS.includes(tabId) ? 'inline-flex' : 'none';
+  if (tabId === 'tab0') renderHistory();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
+/* ================= SAVED HISTORY (LOCALSTORAGE) ================= */
+let historyList = [];
+try { historyList = JSON.parse(localStorage.getItem('landapp_history') || '[]'); } catch(e) {}
+
+function saveHistory() {
+  try { localStorage.setItem('landapp_history', JSON.stringify(historyList)); } catch(e) {}
+}
+
+function captureCurrentToHistory() {
+  const now = new Date().toLocaleString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+  let entry = null;
+
+  if (activeTab === 'tab3') {
+    entry = {
+      id: Date.now(), tab: 'tab3', tag: 'ราคาประเมินที่ดิน', date: now,
+      val: document.getElementById('t3-total').textContent,
+      desc: `หน่วยละ ${document.getElementById('t3-final').textContent} บ./ตร.ว. · เนื้อที่ ${document.getElementById('t3-area').textContent}`
+    };
+  } else if (activeTab === 'tab17') {
+    const sel = document.getElementById('t17-type');
+    const name = sel.options[sel.selectedIndex].text.split('(')[0].trim();
+    entry = {
+      id: Date.now(), tab: 'tab17', tag: 'สิ่งปลูกสร้าง & ค่าเสื่อม', date: now,
+      val: document.getElementById('t17-total').textContent,
+      desc: `${name} · ${document.getElementById('t17-area').value} ตร.ม.`
+    };
+  } else if (activeTab === 'tab1') {
+    entry = {
+      id: Date.now(), tab: 'tab1', tag: 'ติดถนนหลายด้าน', date: now,
+      val: document.getElementById('t1-final').textContent + ' บ./ตร.ว.',
+      desc: document.getElementById('t1-via').textContent
+    };
+  } else if (activeTab === 'tab2') {
+    entry = {
+      id: Date.now(), tab: 'tab2', tag: 'ถนนผ่ากลางแปลง', date: now,
+      val: document.getElementById('t2-final').textContent + ' บ./ตร.ว.',
+      desc: `เฉลี่ย ${t2Sides.length} ด้านหลังปัดเศษ`
+    };
+  } else if (activeTab === 'tab4') {
+    entry = {
+      id: Date.now(), tab: 'tab4', tag: 'เทียบเนื้อที่ Shape', date: now,
+      val: 'ต่างกัน ' + document.getElementById('t4-diff-pct').textContent,
+      desc: `ทะเบียน ${document.getElementById('t4-reg-wa').textContent} · Shape ${document.getElementById('t4-shape-wa').textContent}`
+    };
+  }
+
+  if (entry) {
+    historyList.unshift(entry);
+    if (historyList.length > 30) historyList.pop();
+    saveHistory();
+    toast('บันทึกลงประวัติแดชบอร์ดแล้ว');
+  }
+}
+
+function renderHistory() {
+  document.getElementById('histCount').textContent = historyList.length;
+  document.getElementById('clearHistBtn').style.display = historyList.length ? 'inline-block' : 'none';
+  const box = document.getElementById('histContainer');
+  if (!historyList.length) {
+    box.innerHTML = `<div class="history-empty">ยังไม่มีประวัติการประเมินที่บันทึกไว้ — กดปุ่ม <b>"บันทึกประวัติ"</b> ที่มุมขวาบนของหน้าคำนวณเพื่อเก็บรายการไว้ดูย้อนหลัง</div>`;
+    return;
+  }
+  box.innerHTML = `<div class="history-list">` + historyList.map(h => `
+    <div class="hist-item">
+      <div class="hist-top">
+        <span class="hist-tag">${h.tag}</span>
+        <span class="hist-date">${h.date}</span>
+      </div>
+      <div class="hist-val">${h.val}</div>
+      <div class="hist-desc">${h.desc}</div>
+      <div class="hist-actions">
+        <button class="hist-open" onclick="switchTab('${h.tab}')">เปิดเครื่องมือ →</button>
+        <button class="hist-del" onclick="deleteHistory(${h.id})">ลบ</button>
+      </div>
+    </div>
+  `).join('') + `</div>`;
+}
+
+window.deleteHistory = function(id) {
+  historyList = historyList.filter(h => h.id !== id);
+  saveHistory();
+  renderHistory();
+};
+window.clearHistory = function() {
+  historyList = [];
+  saveHistory();
+  renderHistory();
+  toast('ล้างประวัติทั้งหมดแล้ว');
+};
+
+document.getElementById('btn-save-hist').addEventListener('click', captureCurrentToHistory);
 
 /* ================= COMMAND PALETTE (CTRL+K) ================= */
 const cmdBackdrop = document.getElementById('cmdBackdrop');
@@ -1207,7 +1603,6 @@ const BUILDING_TYPES = [
   { code: 'custom', name: '— กำหนดประเภทและราคาตามบัญชีจังหวัดเอง —', price: 10000, struct: 'brick' }
 ];
 
-// เกณฑ์ค่าเสื่อมราคาสิ่งปลูกสร้างตามคู่มือกรมธนารักษ์ (ร้อยละสะสมตามช่วงอายุ)
 const DEP_TABLES = {
   brick: {
     label: 'ตึก / คอนกรีตเสริมเหล็ก',
@@ -1302,7 +1697,6 @@ function calcTab17() {
   document.getElementById('t17-net-sqm').textContent = fmt(netSqm) + ' บาท/ตร.ม.';
   document.getElementById('t17-total').textContent = fmt(finalTotal) + ' บาท';
 
-  // Render reference table
   const tbl = DEP_TABLES[struct];
   document.getElementById('t17-dep-tbl').innerHTML = `
     <thead>
@@ -1400,9 +1794,7 @@ function calcTab1(){
 
   const candidates = sides.map(s=>s.lineFinal);
   let via = '';
-  if(mergeFinal!==null){
-    candidates.push(mergeFinal);
-  }
+  if(mergeFinal!==null) candidates.push(mergeFinal);
   const finalPrice = Math.max(...candidates);
   if(mergeFinal!==null && finalPrice===mergeFinal){
     via = 'มาจากวิธีปัจจัยอิทธิพล (Merge)';
@@ -1763,7 +2155,7 @@ const SH=[['รูปแปลงปกติ (ข้อ 3.1)',1],['รูปแ
 const SHN=SH.map(x=>x[0]);
 const wire=(id,fn)=>{$(id).addEventListener('input',fn)};
 
-/* --- tab7: ค่าตัวคูณ + ปัดเศษ --- */
+/* --- tab7 --- */
 mkTab('tab7',SRC+`<details class="rule-box" open><summary>หลักเกณฑ์ที่ใช้ (ข้อ 1, 2 และ 14)</summary><ul>
 <li><b>วัดความลึก (ข้อ 1):</b> แปลงทั่วไปวัดจากกึ่งกลางด้านที่ติดถนนถึงกึ่งกลางด้านในสุด · ถนนปลายตันวัดจากกึ่งกลางปลายถนนถึงกึ่งกลางแปลงด้านที่ลึกสุด · ถนนตัดผ่านแปลงวัดแยกแต่ละฝั่ง · รูปธงวัดแนวตั้งฉากกับถนนจากกึ่งกลางด้านติดถนนถึงสุดแปลง · สามเหลี่ยมวัดจากกึ่งกลางฐานถึงปลาย</li>
 <li><b>ค่าตัวคูณ (ข้อ 2):</b> ช่วงที่ 1-7 = 100, 87.50, 75.00, 62.50, 53.75, 46.88, 41.07% ขอบช่วงคือ 5/4, 9/4, 13/4, 17/4, 21/4, 25/4 เท่าของความลึกมาตรฐาน</li>
@@ -1776,7 +2168,7 @@ $('c7-st').innerHTML=st([['ช่วงที่',t],['ค่าตัวคู�
 $('c7-t').innerHTML='<tr><th>ช่วงที่</th><th>ค่าตัวคูณ (%)</th><th>ความลึกแปลงไม่เกิน (ม.)</th></tr>'+[1,2,3,4,5,6,7].map(i=>`<tr${i===t?' class="row-accent"':''}><td>${i}</td><td>${(FACTORS[i]*100).toFixed(2)}</td><td>${i<7?fmt(K*(4*i+1)/4):'มากกว่า '+fmt(K*25/4)}</td></tr>`).join('')}
 wire('tab7',c7);
 
-/* --- tab8: รูปแปลง + ข้อจำกัด --- */
+/* --- tab8 --- */
 const CS=[['แปลงทั่วไป ไม่มีข้อจำกัดพิเศษ',1,1,1,1],['ข้อ 4 ติดเชิงลาดสะพาน/แนวกั้นระวังอันตราย เข้าออกไม่ได้ (60%)',.6,1,1,1],['ข้อ 5.1 ที่ดินใช้ประโยชน์เป็นทาง/คลอง/ทางรถไฟ (50%)',.5,0,0,0],['ข้อ 5.2 แปลงตะเข็บมีเลขที่ดิน (50%)',.5,0,0,0],['ข้อ 10 ชั้นล่างเป็นทางเข้า-ออกแปลงด้านใน (100%)',1,0,0,0],['ข้อ 11 ใต้แนวสายไฟฟ้าแรงสูง (100%)',1,1,1,1],['ข้อ 12 แปลงเป็นบ่อหรือบึง (100%)',1,1,1,1],['ข้อ 13.1 จัดสรร: แปลงปกติ/ส่วนกลาง (100%)',1,0,0,1],['ข้อ 13.2 จัดสรร: แปลงใช้ประโยชน์เป็นทาง (50%)',.5,0,0,0],['ข้อ 13.3 จัดสรร: ทะเลสาบ (50%)',.5,0,0,0],['ข้อ 13.4 จัดสรร: ตะเข็บ (50%)',.5,0,0,0]];
 mkTab('tab8',SRC+`<details class="rule-box" open><summary>หลักเกณฑ์ที่ใช้ (ข้อ 3, 4, 5, 10-13)</summary><ul>
 <li><b>รูปแปลงปกติ (3.1):</b> ไม่ปรับลด · <b>รูปธง (3.2.1):</b> ทางเข้าออกกว้างกว่า 8 ม. = 100% · 2-8 ม. = 75% · ไม่เกิน 2 ม. = 65%</li>
@@ -1790,7 +2182,7 @@ $('c8-r').textContent=fmt(rnd(pre));
 $('c8-st').innerHTML=st([['ค่าตัวคูณความลึก',c[2]?(f*100).toFixed(2)+' %':'ไม่ใช้'],['ร้อยละรูปแปลง',c[3]?(sh*100)+' %':'ไม่ใช้'],['อัตราตามข้อจำกัด',(c[1]*100)+' %'],['ราคาก่อนปัดเศษ',fmt(raw)],...(fl?[['ราคาขั้นต่ำ (ไม่มีทางเข้าออก × 1.3)',fmt(fl)]]:[])])}
 wire('tab8',c8);
 
-/* --- tab9: ติดถนนหลายด้าน ข้อ 6-7 --- */
+/* --- tab9 --- */
 let n9=4;const s9=[[1000000,40,1505,0],[500000,40,1505,0],[500000,40,515,1],[400000,40,515,1]];
 mkTab('tab9',SRC+`<details class="rule-box" open><summary>หลักเกณฑ์ที่ใช้ (ข้อ 6 และ 7)</summary><ul>
 <li><b>ขั้นที่ 1:</b> แต่ละด้าน ราคา = ราคาหน่วยด้านนั้น × ค่าตัวคูณตามความลึกแปลง แล้วปัดเศษ</li>
@@ -1809,7 +2201,7 @@ $('c9-t').innerHTML='<tr><th>ด้าน</th><th>กลุ่ม</th><th>ระ
 wire('tab9',c9);
 $('c9-n').addEventListener('click',e=>{const d=e.target.dataset.n;if(!d)return;n9=+d;[...$('c9-n').children].forEach(x=>x.classList.toggle('active',x===e.target));r9()});
 
-/* --- tab10: ถนนสองเส้นตัดผ่าน ข้อ 8 --- */
+/* --- tab10 --- */
 mkTab('tab10',SRC+`<details class="rule-box" open><summary>หลักเกณฑ์ที่ใช้ (ข้อ 8)</summary><ul>
 <li>แปลงที่มีถนน 2 เส้นตัดผ่านแบ่งเป็น 3 ฝั่ง ให้คำนวณราคาแต่ละฝั่งตามความลึกของฝั่งนั้น แล้วเฉลี่ยทั้ง 3 ฝั่งเป็นราคาทั้งแปลง</li>
 <li>ฝั่งที่ 2 (ระหว่างถนน) ให้ใช้ราคาที่สูงกว่าจากถนนด้านใดด้านหนึ่ง</li></ul></details>
@@ -1823,7 +2215,7 @@ const a=[1,2,3].map(v),m=a.reduce((x,y)=>x+y,0)/3;$('c10-r').textContent=fmt(rnd
 $('c10-st').innerHTML=st([['ราคาฝั่งที่ 1',fmt(a[0])],['ราคาฝั่งที่ 2',fmt(a[1])],['ราคาฝั่งที่ 3',fmt(a[2])],['ค่าเฉลี่ยก่อนปัดเศษ',fmt(m)]])}
 wire('tab10',c10);
 
-/* --- tab11: ใช้ประโยชน์ร่วมกัน ข้อ 9 --- */
+/* --- tab11 --- */
 const UC=['ข้อ 9.1 มีรั้ว/ลักษณะคล้ายรั้ว แสดงอาณาเขตชัดเจน (ประเมินเสมือนแปลงเดียว)','ข้อ 9.2.1 ไม่มีรั้ว เจ้าของกรรมสิทธิ์รายเดียวกัน (แปลงหลังไม่ติดถนน)','ข้อ 9.2.2 มีสิ่งปลูกสร้าง เจ้าของคนละราย แปลงหลังเข้าออกผ่านแปลงหน้า'];
 mkTab('tab11',SRC+`<details class="rule-box" open><summary>หลักเกณฑ์ที่ใช้ (ข้อ 9)</summary><ul>
 <li><b>9.1 มีรั้วหรือคล้ายรั้ว:</b> ประเมินเสมือนแปลงเดียว วัดความลึกรวมทั้งผืน ทุกแปลงได้ราคาเท่ากัน</li>
@@ -1837,7 +2229,7 @@ $('c11-r').textContent=fmt(rr);$('c11-st').innerHTML=st([['ราคาแปล
 wire('tab11',c11);
 c7();c8();c10();c11();r9();
 
-/* --- tab12: จำลองการวัดความลึกแปลง (ข้อ 1) --- */
+/* --- tab12 --- */
 const MD={normal:['ข้อ 1.1 แปลงรูปปกติ: กึ่งกลางด้านติดถนน → กึ่งกลางด้านในสุด',[[20,0],[45,0],[45,40],[20,40]],[0,1]],triangle:['ข้อ 1.5 สามเหลี่ยมฐานติดถนน: กึ่งกลางฐาน → ปลายสามเหลี่ยม',[[15,0],[45,0],[30,50]],[0,1]],flag:['ข้อ 1.4 รูปธง: วัดแนวตั้งฉากกับถนน จากกึ่งกลางด้านติดถนน → สุดแปลง',[[20,0],[30,0],[30,25],[50,25],[50,60],[20,60]],[0,1]],corner:['ข้อ 1.6 มีมุมเดียวติดถนน: มุมที่ติดถนน → กึ่งกลางส่วนที่ลึกที่สุด',[[30,0],[55,20],[45,45],[20,35]],[0]]};
 const MK=Object.keys(MD),GR=[5,10,20];let m12='normal',V12=JSON.parse(JSON.stringify(MD.normal[1])),ppm=4,drag=null;
 mkTab('tab12',SRC+`<details class="rule-box" open><summary>วิธีใช้และหลักเกณฑ์ (ข้อ 1)</summary><ul><li>ลากจุดวงกลมบนรูปแปลงเพื่อปรับรูปทรง ระบบวัดความลึกตามหลักเกณฑ์ของรูปแปลงที่เลือกให้ทันที (เส้นประสีแดง) จุดที่ติดถนนเลื่อนได้เฉพาะแนวซ้าย-ขวา</li><li>คำนวณเปอร์เซ็นต์ลดราคาตามรูปแปลงให้อัตโนมัติ และส่งผลไปคำนวณต่อได้ทันทีด้วยปุ่มด้านล่าง</li></ul></details>
@@ -1970,6 +2362,7 @@ if(!th)th=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches
 applyTheme(th);$('thm').onclick=()=>applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
 
 /* ================= init ================= */
+renderDirectory();
 initTab17();
 calcTab17();
 renderSideBlocks();
@@ -1978,7 +2371,7 @@ calcTab3();
 calcTab4();
 render5();
 render6();
-switchTab('tab17');
+switchTab('tab0');
 </script>
 </body>
 </html>
