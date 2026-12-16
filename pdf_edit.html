@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PDF & QR Studio — โดยส่วนจัดการฐานข้อมูล</title>
+  <title>Document & Utility Studio — Studio Edition</title>
   
   <!-- Google Fonts: Noto Sans Thai, Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,10 +41,10 @@
     }
   </script>
 
-  <!-- PDF-Lib CDN -->
+  <!-- Client-Side Libraries (100% Local Processing) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
-  <!-- QRious CDN (100% Client-side Canvas QR Generator) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
   <style>
     /* Subtle Architectural Grid Pattern */
@@ -58,6 +58,26 @@
       background-image: 
         linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    }
+
+    /* Transparency Checkerboard Pattern for Signature Preview */
+    .bg-checkerboard {
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+    .dark .bg-checkerboard {
+      background-color: #0f172a;
+      background-image:
+        linear-gradient(45deg, #1e293b 25%, transparent 25%),
+        linear-gradient(-45deg, #1e293b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1e293b 75%),
+        linear-gradient(-45deg, transparent 75%, #1e293b 75%);
     }
 
     /* Glass Surface */
@@ -80,30 +100,14 @@
     .file-item {
       transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1), background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
     }
-    .file-item.dragging {
-      opacity: 0.4;
-      transform: scale(0.985);
-    }
-    .file-item.drag-over-top {
-      box-shadow: 0 -2px 0 0 #6366f1;
-    }
-    .file-item.drag-over-bottom {
-      box-shadow: 0 2px 0 0 #6366f1;
-    }
+    .file-item.dragging { opacity: 0.4; transform: scale(0.985); }
+    .file-item.drag-over-top { box-shadow: 0 -2px 0 0 #6366f1; }
+    .file-item.drag-over-bottom { box-shadow: 0 2px 0 0 #6366f1; }
 
     /* Clean Color Input */
-    input[type="color"] {
-      -webkit-appearance: none;
-      border: none;
-      padding: 0;
-    }
-    input[type="color"]::-webkit-color-swatch-wrapper {
-      padding: 0;
-    }
-    input[type="color"]::-webkit-color-swatch {
-      border: none;
-      border-radius: 0.5rem;
-    }
+    input[type="color"] { -webkit-appearance: none; border: none; padding: 0; }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch { border: none; border-radius: 0.5rem; }
   </style>
 
   <!-- Initialize Theme Immediately -->
@@ -131,10 +135,16 @@
     <div class="flex items-center gap-3.5">
       <div class="relative group">
         <div class="absolute -inset-0.5 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 opacity-60 blur group-hover:opacity-90 transition duration-300"></div>
-        <div id="brandIconBox" class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-inner border border-white/20">
+        <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-inner border border-white/20">
+          <!-- PDF Icon -->
           <svg id="brandIconPdf" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
           </svg>
+          <!-- Image Icon -->
+          <svg id="brandIconImg" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <!-- QR Icon -->
           <svg id="brandIconQr" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
           </svg>
@@ -157,7 +167,6 @@
 
     <!-- Right Controls: Privacy Pill & Segmented Theme Switcher -->
     <div class="flex items-center gap-2.5">
-      <!-- Live Pulsing Privacy Badge -->
       <div class="hidden md:flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-panel border border-slate-200/80 dark:border-white/10 shadow-sm text-xs font-medium text-slate-600 dark:text-slate-300">
         <span class="relative flex h-2 w-2">
           <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -166,18 +175,14 @@
         <span>100% Client-Side • ไม่ส่งข้อมูลออกนอกเครื่อง</span>
       </div>
 
-      <!-- Segmented Theme Switcher (System / Light / Dark) -->
       <div class="inline-flex items-center p-1 rounded-xl glass-panel border border-slate-200/80 dark:border-white/10 shadow-sm" role="group" aria-label="เลือกธีมการแสดงผล">
-        <button type="button" data-theme-btn="light" title="โหมดสว่าง"
-          class="theme-btn p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">
+        <button type="button" data-theme-btn="light" title="โหมดสว่าง" class="theme-btn p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
         </button>
-        <button type="button" data-theme-btn="system" title="ตามระบบ (Auto)"
-          class="theme-btn p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">
+        <button type="button" data-theme-btn="system" title="ตามระบบ (Auto)" class="theme-btn p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
         </button>
-        <button type="button" data-theme-btn="dark" title="โหมดมืด"
-          class="theme-btn p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">
+        <button type="button" data-theme-btn="dark" title="โหมดมืด" class="theme-btn p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
         </button>
       </div>
@@ -196,24 +201,32 @@
       <span>100% Client-Side • ไม่มีการส่งข้อมูลออกนอกเครื่อง</span>
     </div>
 
-    <!-- Studio Mode Switcher Tabs -->
+    <!-- Main Studio Mode Switcher Tabs -->
     <nav class="flex justify-center" aria-label="เลือกเครื่องมือ Studio">
-      <div class="inline-flex p-1.5 rounded-2xl glass-panel border border-slate-200/90 dark:border-white/10 shadow-md shadow-slate-200/30 dark:shadow-black/30 w-full sm:w-auto">
-        <button type="button" id="tabBtnPdf" data-tab="pdf"
-          class="tab-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/25">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <div class="inline-flex flex-wrap sm:flex-nowrap p-1.5 rounded-2xl glass-panel border border-slate-200/90 dark:border-white/10 shadow-md shadow-slate-200/30 dark:shadow-black/30 w-full sm:w-auto gap-1">
+        <button type="button" data-tab="pdf"
+          class="tab-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/25">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
           </svg>
           <span>รวมไฟล์ PDF</span>
         </button>
 
-        <button type="button" id="tabBtnQr" data-tab="qr"
-          class="tab-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <button type="button" data-tab="img"
+          class="tab-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>จัดการรูปภาพ</span>
+          <span class="px-1.5 py-0.2 text-[10px] font-mono rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">3-in-1</span>
+        </button>
+
+        <button type="button" data-tab="qr"
+          class="tab-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
           </svg>
           <span>สร้าง QR Code</span>
-          <span class="px-1.5 py-0.2 text-[10px] font-mono rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">NEW</span>
         </button>
       </div>
     </nav>
@@ -222,14 +235,12 @@
     <!-- TAB 1: PDF MERGER PANEL                                               -->
     <!-- ===================================================================== -->
     <div id="panelPdf" class="space-y-5">
-      <!-- Hero Dropzone Card -->
       <section aria-label="พื้นที่นำเข้าไฟล์ PDF" class="relative group">
         <div id="dropGlow" class="absolute -inset-0.5 rounded-3xl bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-500 opacity-0 group-hover:opacity-25 transition duration-300 blur-md pointer-events-none"></div>
         
         <div id="dropzone" tabindex="0" role="button" aria-label="คลิกหรือลากไฟล์ PDF มาวางที่นี่"
           class="relative glass-panel rounded-3xl border-2 border-dashed border-slate-300/90 dark:border-white/15 hover:border-indigo-500 dark:hover:border-indigo-400 p-7 sm:p-10 text-center cursor-pointer transition-all duration-200 shadow-xl shadow-slate-200/40 dark:shadow-black/40 focus:outline-none focus:ring-2 focus:ring-indigo-500">
           
-          <!-- Layered Floating PDF Cards Illustration -->
           <div class="relative mx-auto w-24 h-20 mb-4 flex items-center justify-center pointer-events-none">
             <div class="absolute -left-1 top-2 w-12 h-15 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 shadow-md -rotate-12 animate-float-delayed flex flex-col justify-between p-2">
               <div class="w-5 h-1.5 rounded-full bg-slate-200 dark:bg-slate-600"></div>
@@ -246,30 +257,22 @@
               </div>
             </div>
             <div class="relative z-10 w-14 h-16 rounded-2xl bg-gradient-to-b from-white to-slate-50 dark:from-slate-800 dark:to-slate-900 border border-indigo-200 dark:border-indigo-500/30 shadow-lg shadow-indigo-500/15 flex flex-col items-center justify-center group-hover:scale-105 transition-transform duration-200">
-              <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 mb-1">
-                PDF
-              </span>
-              <svg class="w-5 h-5 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-              </svg>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 mb-1">PDF</span>
+              <svg class="w-5 h-5 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
             </div>
           </div>
 
-          <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-            ลากไฟล์ PDF มาวางที่นี่เพื่อเริ่มต้น
-          </h2>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">ลากไฟล์ PDF มาวางที่นี่เพื่อเริ่มต้น</h2>
           <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
             เลือกได้ทีละหลายไฟล์ หรือวางไฟล์จากคลิปบอร์ดได้ทันทีด้วย <kbd class="px-1.5 py-0.5 text-[11px] font-mono bg-slate-200/80 dark:bg-white/10 text-slate-700 dark:text-slate-300 rounded border border-slate-300/60 dark:border-white/10">Ctrl+V</kbd>
           </p>
 
           <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-            <button id="btnPickFiles" type="button"
-              class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95">
+            <button id="btnPickFiles" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
               เลือกไฟล์ PDF
             </button>
-            <button id="btnPickFolder" type="button"
-              class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/90 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-white/10 text-xs sm:text-sm font-medium shadow-sm transition-all active:scale-95">
+            <button id="btnPickFolder" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/90 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-white/10 text-xs sm:text-sm font-medium shadow-sm transition-all active:scale-95">
               <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
               เลือกทั้งโฟลเดอร์
             </button>
@@ -277,67 +280,271 @@
         </div>
       </section>
 
-      <!-- Hidden File Inputs -->
       <input id="fileInput" type="file" accept="application/pdf,.pdf" multiple class="hidden">
       <input id="folderInput" type="file" webkitdirectory directory multiple class="hidden">
 
-      <!-- Bento File Queue Section -->
       <section id="queueSection" class="hidden space-y-3" aria-label="คิวรายการไฟล์ PDF">
         <div class="glass-panel rounded-2xl border border-slate-200/80 dark:border-white/10 p-3 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
           <div class="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
             <svg class="w-4 h-4 text-indigo-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
             <span>ลากการ์ดเพื่อสลับลำดับก่อนรวมไฟล์</span>
           </div>
-
           <div class="flex flex-wrap items-center gap-1.5">
             <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-100/90 dark:bg-white/5 border border-slate-200/70 dark:border-white/10">
-              <button id="btnSortAsc" type="button" title="เรียงตามชื่อ ก→ฮ / 1→9"
-                class="px-2.5 py-1 text-xs font-medium rounded-lg text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:shadow-xs transition-all">
-                เรียง A→Z
-              </button>
-              <button id="btnSortDesc" type="button" title="เรียงย้อนกลับ ฮ→ก / 9→1"
-                class="px-2.5 py-1 text-xs font-medium rounded-lg text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:shadow-xs transition-all">
-                Z→A
-              </button>
-              <button id="btnReverse" type="button" title="กลับลำดับรายการปัจจุบัน"
-                class="px-2.5 py-1 text-xs font-medium rounded-lg text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:shadow-xs transition-all">
-                กลับลำดับ
-              </button>
+              <button id="btnSortAsc" type="button" class="px-2.5 py-1 text-xs font-medium rounded-lg text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 transition-all">เรียง A→Z</button>
+              <button id="btnSortDesc" type="button" class="px-2.5 py-1 text-xs font-medium rounded-lg text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 transition-all">Z→A</button>
+              <button id="btnReverse" type="button" class="px-2.5 py-1 text-xs font-medium rounded-lg text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 transition-all">กลับลำดับ</button>
             </div>
-
-            <button id="btnClear" type="button"
-              class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-xl text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-colors">
+            <button id="btnClear" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-xl text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-colors">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
               ล้างทั้งหมด
             </button>
           </div>
         </div>
-
         <ul id="fileList" class="space-y-2" aria-label="รายการไฟล์ PDF"></ul>
       </section>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- TAB 2: QR CODE GENERATOR PANEL                                        -->
+    <!-- TAB 2: IMAGE STUDIO PANEL (3 Essential Tools)                         -->
+    <!-- ===================================================================== -->
+    <div id="panelImg" class="hidden space-y-5">
+      
+      <!-- Image Sub-Tool Segmented Bar -->
+      <div class="glass-panel rounded-2xl border border-slate-200/80 dark:border-white/10 p-1.5 grid grid-cols-1 sm:grid-cols-3 gap-1.5 shadow-sm">
+        <button type="button" data-img-mode="compress"
+          class="img-sub-btn px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+          <span>ย่อขนาด / บีบอัด / แปลงไฟล์</span>
+        </button>
+        <button type="button" data-img-mode="img2pdf"
+          class="img-sub-btn px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>แปลงรูปภาพเป็น PDF</span>
+        </button>
+        <button type="button" data-img-mode="signature"
+          class="img-sub-btn px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+          <span>ดึงลายเซ็น / ลบพื้นขาว</span>
+        </button>
+      </div>
+
+      <!-- SUB-TOOL 2.1: COMPRESS, RESIZE & CONVERT -->
+      <div id="imgSubCompress" class="space-y-4">
+        <!-- Dropzone -->
+        <div id="compDropzone" tabindex="0" role="button"
+          class="glass-panel rounded-3xl border-2 border-dashed border-slate-300/90 dark:border-white/15 hover:border-indigo-500 dark:hover:border-indigo-400 p-6 sm:p-8 text-center cursor-pointer transition-all shadow-lg shadow-slate-200/30 dark:shadow-black/30">
+          <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          </div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">ลากไฟล์รูปภาพมาวาง หรือคลิกเพื่อเลือก (JPG, PNG, WebP)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">รองรับทีละหลายรูป • วางภาพด้วย <kbd class="px-1.5 py-0.5 font-mono text-[10px] rounded bg-slate-200/80 dark:bg-white/10">Ctrl+V</kbd> • ล้างข้อมูล EXIF/GPS อัตโนมัติ</p>
+        </div>
+        <input id="compFileInput" type="file" accept="image/*" multiple class="hidden">
+
+        <!-- Settings Bento Card -->
+        <div class="glass-panel rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 shadow-sm">
+          <!-- Output Format -->
+          <div class="space-y-1.5">
+            <label for="compFormat" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">รูปแบบไฟล์ปลายทาง</label>
+            <select id="compFormat" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="image/webp" selected>WebP (ไฟล์เล็กสุด คมชัด)</option>
+              <option value="image/jpeg">JPG (มาตรฐาน ใช้ได้ทุกที่)</option>
+              <option value="image/png">PNG (ไม่เสียคุณภาพ รองรับโปร่งใส)</option>
+            </select>
+          </div>
+
+          <!-- Max Dimension -->
+          <div class="space-y-1.5">
+            <label for="compMaxWidth" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">จำกัดความกว้างสูงสุด</label>
+            <select id="compMaxWidth" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="0">ขนาดต้นฉบับ (ไม่ย่อมิติ)</option>
+              <option value="1920" selected>1920 px (Full HD — แนะนำ)</option>
+              <option value="1280">1280 px (HD / แนบเอกสาร)</option>
+              <option value="800">800 px (ส่งไลน์ / เว็บ)</option>
+            </select>
+          </div>
+
+          <!-- Quality Slider -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="compQuality" class="text-xs font-semibold text-slate-700 dark:text-slate-300">คุณภาพภาพ</label>
+              <span id="compQualityVal" class="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">80%</span>
+            </div>
+            <input id="compQuality" type="range" min="10" max="100" step="5" value="80" class="w-full accent-indigo-600 cursor-pointer mt-1.5">
+            <p id="compPngNote" class="hidden text-[10px] text-amber-600 dark:text-amber-400">PNG เป็นรูปแบบ Lossless (ปรับคุณภาพไม่ได้)</p>
+          </div>
+        </div>
+
+        <!-- Results Queue -->
+        <div id="compResultSection" class="hidden space-y-3">
+          <div class="glass-panel rounded-2xl border border-slate-200/80 dark:border-white/10 p-3 sm:px-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-xs">
+              <span id="compSummaryBadge" class="px-2.5 py-1 rounded-lg font-mono font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">ประหยัด 0%</span>
+              <span id="compSummaryText" class="text-slate-600 dark:text-slate-300 font-medium">0 รูป</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btnCompClear" type="button" class="px-3 py-1.5 rounded-xl text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-colors">
+                ล้างรายการ
+              </button>
+              <button id="btnCompDownloadAll" type="button" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-semibold shadow-md shadow-indigo-500/25 transition-all active:scale-95">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                <span id="btnCompDownloadLabel">ดาวน์โหลดทั้งหมด</span>
+              </button>
+            </div>
+          </div>
+          <ul id="compList" class="space-y-2"></ul>
+        </div>
+      </div>
+
+      <!-- SUB-TOOL 2.2: IMAGES TO PDF -->
+      <div id="imgSubPdf" class="hidden space-y-4">
+        <div id="i2pDropzone" tabindex="0" role="button"
+          class="glass-panel rounded-3xl border-2 border-dashed border-slate-300/90 dark:border-white/15 hover:border-indigo-500 dark:hover:border-indigo-400 p-6 sm:p-8 text-center cursor-pointer transition-all shadow-lg shadow-slate-200/30 dark:shadow-black/30">
+          <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/20 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          </div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">เลือกรูปภาพเอกสารเพื่อรวมเป็น PDF ไฟล์เดียว</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">รองรับ JPG, PNG, WebP • จัดลำดับหน้าก่อนสร้าง PDF ได้</p>
+        </div>
+        <input id="i2pFileInput" type="file" accept="image/*" multiple class="hidden">
+
+        <div id="i2pWorkSection" class="hidden space-y-4">
+          <!-- Page Settings & Export Bar -->
+          <div class="glass-panel rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 space-y-4 shadow-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="i2pPageSize" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ขนาดหน้ากระดาษ</label>
+                <select id="i2pPageSize" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="a4-p" selected>A4 แนวตั้ง (Portrait)</option>
+                  <option value="a4-l">A4 แนวนอน (Landscape)</option>
+                  <option value="fit">พอดีตามขนาดรูปแต่ละหน้า</option>
+                </select>
+              </div>
+              <div>
+                <label for="i2pMargin" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ระยะขอบกระดาษ</label>
+                <select id="i2pMargin" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="24" selected>มีขอบพอดี (มาตรฐาน)</option>
+                  <option value="0">เต็มหน้า (ไร้ขอบ)</option>
+                </select>
+              </div>
+              <div>
+                <label for="i2pOutName" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ชื่อไฟล์ PDF</label>
+                <div class="flex items-center rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 overflow-hidden">
+                  <input id="i2pOutName" type="text" value="images_to_pdf" class="w-full px-3 py-2 text-xs font-medium bg-transparent text-slate-900 dark:text-white focus:outline-none">
+                  <span class="px-2 py-2 font-mono text-[11px] text-slate-400 bg-slate-100 dark:bg-white/5 border-l border-slate-200 dark:border-white/10">.pdf</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-white/10">
+              <div class="flex items-center gap-1.5">
+                <button id="btnI2pSort" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 transition-colors">เรียง A→Z</button>
+                <button id="btnI2pClear" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-xl text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-colors">ล้างทั้งหมด</button>
+              </div>
+              <button id="btnI2pExport" type="button" class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-indigo-500/25 active:scale-95 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                <span id="btnI2pLabel">สร้างและดาวน์โหลด PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <ul id="i2pList" class="space-y-2"></ul>
+        </div>
+      </div>
+
+      <!-- SUB-TOOL 2.3: SIGNATURE EXTRACTOR / WHITE BG REMOVER -->
+      <div id="imgSubSig" class="hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Controls (5 cols) -->
+          <div class="lg:col-span-5 glass-panel rounded-3xl border border-slate-200/80 dark:border-white/10 p-5 space-y-4 shadow-lg shadow-slate-200/30 dark:shadow-black/30">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                <span>ตั้งค่าการดึงลายเซ็น / ลบพื้นขาว</span>
+              </h3>
+            </div>
+
+            <button id="btnSigPick" type="button" class="w-full py-3 px-4 rounded-2xl border-2 border-dashed border-slate-300 dark:border-white/15 hover:border-indigo-500 dark:hover:border-indigo-400 bg-slate-50/70 dark:bg-white/5 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 transition-all">
+              <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <span>เลือกรูปลายเซ็นหรือโลโก้ (หรือกด Ctrl+V)</span>
+            </button>
+            <input id="sigFileInput" type="file" accept="image/*" class="hidden">
+
+            <div class="space-y-3 pt-1">
+              <!-- Threshold -->
+              <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <label for="sigThreshold" class="text-xs font-semibold text-slate-800 dark:text-slate-200">ระดับการตัดพื้นหลังขาว</label>
+                  <span id="sigThresholdVal" class="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">200</span>
+                </div>
+                <input id="sigThreshold" type="range" min="80" max="245" value="200" class="w-full accent-indigo-600 cursor-pointer">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">ปรับลดลงหากกระดาษมีเงามืด • ปรับขึ้นหากเส้นลายเซ็นจาง</p>
+              </div>
+
+              <!-- Ink Color Tint -->
+              <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 space-y-1.5">
+                <label for="sigInkMode" class="block text-xs font-semibold text-slate-800 dark:text-slate-200">ปรับสีเส้นลายเซ็น</label>
+                <select id="sigInkMode" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="original" selected>คงสีต้นฉบับ</option>
+                  <option value="blue">หมึกปากกาน้ำเงินเข้ม (งานราชการ/เอกสาร)</option>
+                  <option value="black">หมึกสีดำสนิท</option>
+                </select>
+              </div>
+
+              <!-- Auto Crop -->
+              <label class="flex items-center justify-between p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 cursor-pointer">
+                <div>
+                  <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">ตัดขอบว่างอัตโนมัติ (Auto-Crop)</p>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">ตัดพื้นที่โปร่งใสรอบนอกออกให้พอดีเส้น</p>
+                </div>
+                <input id="sigAutoCrop" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded cursor-pointer">
+              </label>
+            </div>
+          </div>
+
+          <!-- Live Transparent Preview (7 cols) -->
+          <div class="lg:col-span-7 glass-panel rounded-3xl border border-slate-200/80 dark:border-white/10 p-5 space-y-4 shadow-lg shadow-slate-200/30 dark:shadow-black/30">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">TRANSPARENT PNG PREVIEW</span>
+              <span id="sigDimInfo" class="font-mono text-[11px] text-slate-500 dark:text-slate-400">ยังไม่ได้เลือกรูป</span>
+            </div>
+
+            <div class="w-full min-h-[240px] max-h-[340px] rounded-2xl bg-checkerboard border border-slate-200 dark:border-white/10 flex items-center justify-center p-4 overflow-hidden">
+              <p id="sigEmptyHint" class="text-xs text-slate-400 dark:text-slate-500 text-center">อัปโหลดรูปลายเซ็นบนกระดาษขาว<br>เพื่อดูตัวอย่างพื้นหลังโปร่งใสที่นี่</p>
+              <canvas id="sigCanvas" class="hidden max-w-full max-h-[300px] object-contain"></canvas>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button id="btnSigDownload" type="button" disabled class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-indigo-500/25 disabled:opacity-40 disabled:pointer-events-none active:scale-95 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                <span>ดาวน์โหลด PNG โปร่งใส</span>
+              </button>
+              <button id="btnSigCopy" type="button" disabled class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 text-xs sm:text-sm font-semibold disabled:opacity-40 disabled:pointer-events-none active:scale-95 transition-all">
+                <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                <span>คัดลอกลงคลิปบอร์ด</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: QR CODE GENERATOR PANEL                                        -->
     <!-- ===================================================================== -->
     <div id="panelQr" class="hidden">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        
-        <!-- Left Bento Column: Content & Customization (7 cols) -->
         <div class="lg:col-span-7 space-y-4">
-          
-          <!-- Input Data Card -->
           <div class="glass-panel rounded-3xl border border-slate-200/80 dark:border-white/10 p-5 sm:p-6 shadow-xl shadow-slate-200/30 dark:shadow-black/30 space-y-4">
             <div class="flex items-center justify-between">
               <label for="qrInput" class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
                 <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
                 <span>ลิงก์ (URL) หรือข้อความที่ต้องการสร้าง</span>
               </label>
-              <button type="button" id="btnQrClear" class="text-xs font-medium text-slate-400 hover:text-rose-500 transition-colors">
-                ล้างข้อความ
-              </button>
+              <button type="button" id="btnQrClear" class="text-xs font-medium text-slate-400 hover:text-rose-500 transition-colors">ล้างข้อความ</button>
             </div>
-
             <div class="relative">
               <textarea id="qrInput" rows="3" placeholder="วางลิงก์ https://... หรือพิมพ์ข้อความภาษาไทย/อังกฤษที่นี่..."
                 class="w-full rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-slate-300/90 dark:border-white/15 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 p-3.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none transition-all resize-none">https://www.treasury.go.th</textarea>
@@ -353,44 +560,33 @@
             </div>
           </div>
 
-          <!-- Styling & Logo Bento Card -->
           <div class="glass-panel rounded-3xl border border-slate-200/80 dark:border-white/10 p-5 sm:p-6 shadow-xl shadow-slate-200/30 dark:shadow-black/30 space-y-5">
             <div class="flex items-center justify-between">
               <h3 class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
                 <span class="w-2 h-2 rounded-full bg-violet-500"></span>
                 <span>ปรับแต่งรูปแบบและโลโก้</span>
               </h3>
-              <button type="button" id="btnQrResetStyle" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
-                รีเซ็ตค่าเริ่มต้น
-              </button>
+              <button type="button" id="btnQrResetStyle" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">รีเซ็ตค่าเริ่มต้น</button>
             </div>
 
-            <!-- Color Pickers Row -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <!-- Foreground Color -->
               <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10">
                 <div>
                   <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">สีโค้ด (Foreground)</p>
                   <p id="qrFgHex" class="font-mono text-[11px] text-slate-500 dark:text-slate-400 uppercase mt-0.5">#0F172A</p>
                 </div>
-                <input id="qrFgColor" type="color" value="#0f172a" aria-label="เลือกสี QR Code"
-                  class="w-9 h-9 rounded-lg cursor-pointer border border-slate-300 dark:border-white/20 shadow-xs">
+                <input id="qrFgColor" type="color" value="#0f172a" class="w-9 h-9 rounded-lg cursor-pointer border border-slate-300 dark:border-white/20">
               </div>
-
-              <!-- Background Color -->
               <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10">
                 <div>
                   <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">สีพื้นหลัง (Background)</p>
                   <p id="qrBgHex" class="font-mono text-[11px] text-slate-500 dark:text-slate-400 uppercase mt-0.5">#FFFFFF</p>
                 </div>
-                <input id="qrBgColor" type="color" value="#ffffff" aria-label="เลือกสีพื้นหลัง QR Code"
-                  class="w-9 h-9 rounded-lg cursor-pointer border border-slate-300 dark:border-white/20 shadow-xs">
+                <input id="qrBgColor" type="color" value="#ffffff" class="w-9 h-9 rounded-lg cursor-pointer border border-slate-300 dark:border-white/20">
               </div>
             </div>
 
-            <!-- Size & Error Correction Row -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <!-- Resolution -->
               <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 space-y-1.5">
                 <label for="qrSize" class="block text-xs font-semibold text-slate-800 dark:text-slate-200">ความละเอียดภาพ (PNG)</label>
                 <select id="qrSize" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 px-3 py-2 text-xs font-mono font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -399,8 +595,6 @@
                   <option value="1024">1024 × 1024 px (คมชัดสูง)</option>
                 </select>
               </div>
-
-              <!-- Error Correction Level -->
               <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 space-y-1.5">
                 <label for="qrEcc" class="block text-xs font-semibold text-slate-800 dark:text-slate-200">ระดับการกู้คืนข้อมูล (ECC)</label>
                 <select id="qrEcc" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -412,92 +606,56 @@
               </div>
             </div>
 
-            <!-- Optional Center Logo Upload -->
             <div class="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-white/5 border border-dashed border-slate-300 dark:border-white/15 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-3">
-                <div id="qrLogoThumbWrap" class="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-400 overflow-hidden shrink-0">
-                  <svg id="qrLogoPlaceholderIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
+                <div class="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-400 overflow-hidden shrink-0">
+                  <svg id="qrLogoPlaceholderIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                   <img id="qrLogoThumb" src="" alt="โลโก้กลาง QR" class="hidden w-full h-full object-contain">
                 </div>
                 <div>
                   <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">แทรกโลโก้ตรงกลาง (ไม่บังคับ)</p>
-                  <p class="text-[11px] text-slate-500 dark:text-slate-400">รองรับ PNG, JPG, SVG • ปรับ ECC เป็น H อัตโนมัติ</p>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">ปรับ ECC เป็น H อัตโนมัติเพื่อให้สแกนติดง่าย</p>
                 </div>
               </div>
-
               <div class="flex items-center gap-2">
                 <input id="qrLogoInput" type="file" accept="image/*" class="hidden">
-                <button type="button" id="btnPickQrLogo"
-                  class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 shadow-xs transition-all">
-                  เลือกรูปโลโก้
-                </button>
-                <button type="button" id="btnRemoveQrLogo"
-                  class="hidden px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-xs font-medium text-rose-600 dark:text-rose-400 border border-rose-500/20 transition-colors">
-                  ลบ
-                </button>
+                <button type="button" id="btnPickQrLogo" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 transition-all">เลือกรูปโลโก้</button>
+                <button type="button" id="btnRemoveQrLogo" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-xs font-medium text-rose-600 dark:text-rose-400 border border-rose-500/20 transition-colors">ลบ</button>
               </div>
             </div>
           </div>
-
         </div>
 
-        <!-- Right Bento Column: Live Preview & Export (5 cols) -->
         <div class="lg:col-span-5 lg:sticky lg:top-6">
           <div class="glass-panel rounded-3xl border border-slate-200/80 dark:border-white/10 p-5 sm:p-6 shadow-xl shadow-slate-200/40 dark:shadow-black/40 flex flex-col items-center text-center space-y-5">
-            
             <div class="w-full flex items-center justify-between">
-              <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">
-                LIVE PREVIEW
-              </span>
-              <span id="qrBadgeInfo" class="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                512px • ECC M
-              </span>
+              <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">LIVE PREVIEW</span>
+              <span id="qrBadgeInfo" class="font-mono text-[11px] text-slate-500 dark:text-slate-400">512px • ECC M</span>
             </div>
-
-            <!-- QR Canvas Frame -->
-            <div class="relative group p-4 rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-white/10 shadow-inner">
+            <div class="relative p-4 rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-white/10 shadow-inner">
               <div class="absolute -inset-1 rounded-3xl bg-gradient-to-tr from-indigo-500/20 via-violet-500/20 to-sky-400/20 blur-md opacity-75 pointer-events-none"></div>
               <canvas id="qrCanvas" width="512" height="512" class="relative w-52 h-52 sm:w-60 sm:h-60 rounded-2xl mx-auto block"></canvas>
             </div>
-
-            <!-- Output Filename Input -->
-            <div class="w-full flex items-center rounded-xl bg-white dark:bg-slate-900/90 border border-slate-300/90 dark:border-white/15 focus-within:ring-2 focus-within:ring-indigo-500 focus-within:border-indigo-500 overflow-hidden shadow-xs">
-              <input id="qrOutputName" type="text" value="qrcode" aria-label="ชื่อไฟล์ QR Code" placeholder="ชื่อไฟล์..."
-                class="w-full px-3 py-2 text-xs sm:text-sm font-medium bg-transparent text-slate-900 dark:text-white focus:outline-none">
-              <button id="btnQrTimestamp" type="button" title="แทรกวันที่และเวลาต่อท้ายชื่อไฟล์"
-                class="px-2 py-1.5 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors" aria-label="แทรกวันที่และเวลา">
+            <div class="w-full flex items-center rounded-xl bg-white dark:bg-slate-900/90 border border-slate-300/90 dark:border-white/15 focus-within:ring-2 focus-within:ring-indigo-500 overflow-hidden">
+              <input id="qrOutputName" type="text" value="qrcode" placeholder="ชื่อไฟล์..." class="w-full px-3 py-2 text-xs sm:text-sm font-medium bg-transparent text-slate-900 dark:text-white focus:outline-none">
+              <button id="btnQrTimestamp" type="button" title="แทรกวันที่และเวลา" class="px-2 py-1.5 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
               </button>
-              <span class="px-2.5 py-2 font-mono text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-white/5 border-l border-slate-200 dark:border-white/10 select-none">
-                .png
-              </span>
+              <span class="px-2.5 py-2 font-mono text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-white/5 border-l border-slate-200 dark:border-white/10 select-none">.png</span>
             </div>
-
-            <!-- Export Actions -->
             <div class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
-              <button id="btnQrDownload" type="button"
-                class="group relative overflow-hidden w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-indigo-600/30 active:scale-[0.98] transition-all">
+              <button id="btnQrDownload" type="button" class="group relative overflow-hidden w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-indigo-600/30 active:scale-[0.98] transition-all">
                 <span class="pointer-events-none absolute inset-0 -translate-x-full group-hover:animate-shimmer bg-gradient-to-r from-transparent via-white/25 to-transparent"></span>
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
                 <span>ดาวน์โหลด QR Code (PNG)</span>
               </button>
-
-              <button id="btnQrCopy" type="button"
-                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/90 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-white/10 text-xs sm:text-sm font-semibold shadow-xs active:scale-[0.98] transition-all">
-                <svg class="w-4 h-4 text-indigo-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-                </svg>
+              <button id="btnQrCopy" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/90 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-white/10 text-xs sm:text-sm font-semibold active:scale-[0.98] transition-all">
+                <svg class="w-4 h-4 text-indigo-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
                 <span>คัดลอกรูปภาพลงคลิปบอร์ด</span>
               </button>
             </div>
-
           </div>
         </div>
-
       </div>
     </div>
 
@@ -506,8 +664,6 @@
   <!-- Floating / Sticky Bento Summary & Action Dock (PDF Mode) -->
   <div id="actionDock" class="hidden fixed bottom-0 inset-x-0 z-30 p-3 sm:p-4 pointer-events-none">
     <div class="max-w-4xl mx-auto pointer-events-auto glass-panel rounded-2xl sm:rounded-3xl border border-slate-200/90 dark:border-white/15 shadow-2xl shadow-slate-900/15 dark:shadow-black/70 p-3.5 sm:p-4 transition-all">
-      
-      <!-- Live Progress Bar (During Merge) -->
       <div id="progressWrap" class="hidden mb-3 space-y-1.5">
         <div class="flex items-center justify-between text-xs font-medium">
           <span id="progressText" class="text-indigo-600 dark:text-indigo-400 truncate pr-2">กำลังเตรียมรวมไฟล์...</span>
@@ -519,7 +675,6 @@
       </div>
 
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <!-- Left: Live Bento Stats Pills -->
         <div class="flex items-center justify-between sm:justify-start gap-2 flex-wrap">
           <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100/90 dark:bg-white/5 border border-slate-200/60 dark:border-white/10">
             <span class="text-xs text-slate-500 dark:text-slate-400">ไฟล์</span>
@@ -535,33 +690,19 @@
           </div>
         </div>
 
-        <!-- Right: Inline Output Filename + Primary Shimmer CTA -->
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-          <!-- Output Filename Input Group -->
-          <div class="flex items-center rounded-xl bg-white dark:bg-slate-900/90 border border-slate-300/90 dark:border-white/15 focus-within:ring-2 focus-within:ring-indigo-500 focus-within:border-indigo-500 overflow-hidden shadow-xs">
-            <input id="outputName" type="text" value="merged" aria-label="ชื่อไฟล์ผลลัพธ์" placeholder="ชื่อไฟล์..."
-              class="w-full sm:w-40 md:w-48 px-3 py-2 text-xs sm:text-sm font-medium bg-transparent text-slate-900 dark:text-white focus:outline-none">
-            <button id="btnTimestamp" type="button" title="แทรกวันที่และเวลาต่อท้ายชื่อไฟล์อัตโนมัติ"
-              class="px-2 py-1.5 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors" aria-label="แทรกวันที่และเวลา">
+          <div class="flex items-center rounded-xl bg-white dark:bg-slate-900/90 border border-slate-300/90 dark:border-white/15 focus-within:ring-2 focus-within:ring-indigo-500 overflow-hidden">
+            <input id="outputName" type="text" value="merged" placeholder="ชื่อไฟล์..." class="w-full sm:w-40 md:w-48 px-3 py-2 text-xs sm:text-sm font-medium bg-transparent text-slate-900 dark:text-white focus:outline-none">
+            <button id="btnTimestamp" type="button" title="แทรกวันที่และเวลา" class="px-2 py-1.5 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             </button>
-            <span class="px-2.5 py-2 font-mono text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-white/5 border-l border-slate-200 dark:border-white/10 select-none">
-              .pdf
-            </span>
+            <span class="px-2.5 py-2 font-mono text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-white/5 border-l border-slate-200 dark:border-white/10 select-none">.pdf</span>
           </div>
 
-          <!-- Primary Gradient Shimmer CTA -->
-          <button id="btnMerge" type="button"
-            class="group relative overflow-hidden inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-indigo-600/30 disabled:opacity-45 disabled:pointer-events-none active:scale-[0.98] transition-all shrink-0">
+          <button id="btnMerge" type="button" class="group relative overflow-hidden inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-indigo-600/30 disabled:opacity-45 disabled:pointer-events-none active:scale-[0.98] transition-all shrink-0">
             <span class="pointer-events-none absolute inset-0 -translate-x-full group-hover:animate-shimmer bg-gradient-to-r from-transparent via-white/25 to-transparent"></span>
-            
-            <svg id="mergeIcon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            <svg id="mergeSpinner" class="w-4 h-4 animate-spin hidden shrink-0" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
+            <svg id="mergeIcon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+            <svg id="mergeSpinner" class="w-4 h-4 animate-spin hidden shrink-0" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
             <span id="mergeBtnLabel">รวมและดาวน์โหลด PDF</span>
           </button>
         </div>
@@ -574,13 +715,19 @@
 
   <script>
     // ==========================================
-    // State & Helpers
+    // Global State & Helpers
     // ==========================================
-    let currentTab = 'pdf'; // 'pdf' | 'qr'
-    const items = []; // { id, file, name, size, pages, status: 'loading'|'ready'|'error', error }
+    let currentTab = 'pdf';       // 'pdf' | 'img' | 'qr'
+    let currentImgMode = 'compress'; // 'compress' | 'img2pdf' | 'signature'
+
+    const items = [];       // PDF Merger items
+    const compItems = [];   // Image Compressor items
+    const i2pItems = [];    // Images-to-PDF items
+    let sigSourceImg = null; // Signature source image
+    let qrLogoImage = null;
+
     let nextId = 1;
     let dragSrcIndex = null;
-    let qrLogoImage = null;
 
     const $ = id => document.getElementById(id);
     const collator = new Intl.Collator('th', { numeric: true, sensitivity: 'base' });
@@ -597,53 +744,85 @@
       return `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
     }
 
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+
+    function loadImageFromFile(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = err => { URL.revokeObjectURL(url); reject(err); };
+        img.src = url;
+      });
+    }
+
     // ==========================================
-    // Tab Navigation Switcher
+    // Main Tab Switcher (PDF / Image / QR)
     // ==========================================
+    const TAB_META = {
+      pdf: { title: 'รวมไฟล์ PDF', subtitle: 'จัดเรียงและรวมเอกสารหลายไฟล์เป็นหนึ่งเดียว' },
+      img: { title: 'จัดการรูปภาพ', subtitle: 'ย่อขนาด บีบอัด แปลงเป็น PDF และดึงลายเซ็นพื้นหลังโปร่งใส' },
+      qr:  { title: 'สร้าง QR Code', subtitle: 'สร้างคิวอาร์โค้ดคุณภาพสูง ปรับแต่งสีและโลโก้ได้ทันที' }
+    };
+
     function switchTab(tab) {
       currentTab = tab;
-      const isPdf = tab === 'pdf';
+      $('panelPdf').classList.toggle('hidden', tab !== 'pdf');
+      $('panelImg').classList.toggle('hidden', tab !== 'img');
+      $('panelQr').classList.toggle('hidden', tab !== 'qr');
 
-      // Panels
-      $('panelPdf').classList.toggle('hidden', !isPdf);
-      $('panelQr').classList.toggle('hidden', isPdf);
+      $('actionDock').classList.toggle('hidden', !(tab === 'pdf' && items.length > 0));
 
-      // Sticky Dock (only show in PDF mode when files exist)
-      if (isPdf && items.length > 0) {
-        $('actionDock').classList.remove('hidden');
-      } else {
-        $('actionDock').classList.add('hidden');
-      }
+      $('headerTitle').textContent = TAB_META[tab].title;
+      $('headerSubtitle').textContent = TAB_META[tab].subtitle;
+      $('brandIconPdf').classList.toggle('hidden', tab !== 'pdf');
+      $('brandIconImg').classList.toggle('hidden', tab !== 'img');
+      $('brandIconQr').classList.toggle('hidden', tab !== 'qr');
 
-      // Header Branding Update
-      $('headerTitle').textContent = isPdf ? 'รวมไฟล์ PDF' : 'สร้าง QR Code';
-      $('headerSubtitle').textContent = isPdf
-        ? 'จัดเรียงและรวมเอกสารหลายไฟล์เป็นหนึ่งเดียว'
-        : 'สร้างคิวอาร์โค้ดคุณภาพสูง ปรับแต่งสีและโลโก้ได้ทันที';
-      $('brandIconPdf').classList.toggle('hidden', !isPdf);
-      $('brandIconQr').classList.toggle('hidden', isPdf);
-
-      // Tab Button Active Styling
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const active = btn.dataset.tab === tab;
-        if (active) {
-          btn.className = 'tab-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/25';
-        } else {
-          btn.className = 'tab-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
-        }
+        btn.className = active
+          ? 'tab-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/25'
+          : 'tab-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
       });
 
-      if (!isPdf) {
-        renderQrCode();
-      }
+      if (tab === 'qr') renderQrCode();
     }
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
+    // Image Sub-Mode Switcher
+    function switchImgMode(mode) {
+      currentImgMode = mode;
+      $('imgSubCompress').classList.toggle('hidden', mode !== 'compress');
+      $('imgSubPdf').classList.toggle('hidden', mode !== 'img2pdf');
+      $('imgSubSig').classList.toggle('hidden', mode !== 'signature');
+
+      document.querySelectorAll('.img-sub-btn').forEach(btn => {
+        const active = btn.dataset.imgMode === mode;
+        btn.className = active
+          ? 'img-sub-btn px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs'
+          : 'img-sub-btn px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5';
+      });
+    }
+
+    document.querySelectorAll('.img-sub-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchImgMode(btn.dataset.imgMode));
+    });
+
     // ==========================================
-    // 3-Way Theme Switcher (Light / System / Dark)
+    // 3-Way Theme Switcher
     // ==========================================
     function applyTheme(mode) {
       localStorage.setItem('pdf-studio-theme', mode);
@@ -660,17 +839,14 @@
         btn.classList.toggle('shadow-xs', active);
       });
     }
-
-    document.querySelectorAll('.theme-btn').forEach(btn => {
-      btn.addEventListener('click', () => applyTheme(btn.dataset.themeBtn));
-    });
+    document.querySelectorAll('.theme-btn').forEach(btn => btn.addEventListener('click', () => applyTheme(btn.dataset.themeBtn)));
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
       if ((localStorage.getItem('pdf-studio-theme') || 'system') === 'system') applyTheme('system');
     });
     applyTheme(localStorage.getItem('pdf-studio-theme') || 'system');
 
     // ==========================================
-    // Modern Floating Toast System
+    // Toast System
     // ==========================================
     function showToast(message, type = 'info') {
       const container = $('toastContainer');
@@ -689,29 +865,32 @@
         iconSvg = `<div class="w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>`;
       }
 
-      toast.innerHTML = `
-        ${iconSvg}
-        <p class="flex-1 leading-relaxed font-medium pt-0.5">${message}</p>
-        <button type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-0.5" aria-label="ปิด">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      `;
-
-      const dismiss = () => {
-        toast.classList.add('translate-x-4', 'opacity-0');
-        setTimeout(() => toast.remove(), 250);
-      };
+      toast.innerHTML = `${iconSvg}<p class="flex-1 leading-relaxed font-medium pt-0.5">${message}</p><button type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-0.5"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>`;
+      const dismiss = () => { toast.classList.add('translate-x-4', 'opacity-0'); setTimeout(() => toast.remove(), 250); };
       toast.querySelector('button').onclick = dismiss;
       container.appendChild(toast);
-
-      requestAnimationFrame(() => {
-        toast.classList.remove('translate-x-4', 'opacity-0');
-      });
-      setTimeout(dismiss, 5500);
+      requestAnimationFrame(() => toast.classList.remove('translate-x-4', 'opacity-0'));
+      setTimeout(dismiss, 5000);
     }
 
+    // Global Clipboard Paste Router
+    window.addEventListener('paste', e => {
+      if (!e.clipboardData || !e.clipboardData.files || e.clipboardData.files.length === 0) return;
+      if (currentTab === 'pdf') {
+        e.preventDefault();
+        addFiles(e.clipboardData.files);
+      } else if (currentTab === 'img') {
+        const imgs = Array.from(e.clipboardData.files).filter(f => f.type.startsWith('image/'));
+        if (!imgs.length) return;
+        e.preventDefault();
+        if (currentImgMode === 'compress') addCompFiles(imgs);
+        else if (currentImgMode === 'img2pdf') addI2pFiles(imgs);
+        else if (currentImgMode === 'signature') loadSigFile(imgs[0]);
+      }
+    });
+
     // ==========================================
-    // TAB 1: PDF File Loading & Live Page Inspection
+    // TAB 1: PDF MERGER LOGIC
     // ==========================================
     async function inspectPdf(item) {
       try {
@@ -722,9 +901,7 @@
       } catch (err) {
         item.status = 'error';
         const msg = (err && err.message) ? err.message.toLowerCase() : '';
-        item.error = (msg.includes('encrypt') || msg.includes('password'))
-          ? 'ติดรหัสผ่าน'
-          : 'ไฟล์เสียหาย';
+        item.error = (msg.includes('encrypt') || msg.includes('password')) ? 'ติดรหัสผ่าน' : 'ไฟล์เสียหาย';
       }
       render();
     }
@@ -732,48 +909,28 @@
     function addFiles(fileList) {
       const added = [];
       let skipped = 0;
-
       for (const file of fileList) {
         if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
-          const item = {
-            id: nextId++,
-            file,
-            name: file.name,
-            size: file.size,
-            pages: null,
-            status: 'loading',
-            error: null
-          };
+          const item = { id: nextId++, file, name: file.name, size: file.size, pages: null, status: 'loading', error: null };
           items.push(item);
           added.push(item);
-        } else {
-          skipped++;
-        }
+        } else skipped++;
       }
-
       if (added.length > 0) {
         items.sort((a, b) => collator.compare(a.name, b.name));
         render();
         added.forEach(inspectPdf);
       }
-
-      if (skipped > 0 && added.length === 0) {
-        showToast('ไม่พบไฟล์ PDF ในรายการที่เลือก กรุณาเลือกเฉพาะไฟล์ .pdf', 'error');
-      } else if (skipped > 0) {
-        showToast(`เพิ่มไฟล์ PDF แล้ว ${added.length} ไฟล์ (ข้ามไฟล์อื่น ${skipped} ไฟล์)`, 'info');
-      }
+      if (skipped > 0 && added.length === 0) showToast('กรุณาเลือกเฉพาะไฟล์ .pdf', 'error');
+      else if (skipped > 0) showToast(`เพิ่มไฟล์ PDF แล้ว ${added.length} ไฟล์ (ข้ามไฟล์อื่น ${skipped} ไฟล์)`, 'info');
     }
 
-    // ==========================================
-    // Render PDF Queue & Floating Dock
-    // ==========================================
     function updateStats() {
       const valid = items.filter(i => i.status !== 'error');
       const totalPages = valid.reduce((acc, i) => acc + (i.pages || 0), 0);
       const totalBytes = valid.reduce((acc, i) => acc + i.size, 0);
       const isLoading = items.some(i => i.status === 'loading');
       const readyCount = items.filter(i => i.status === 'ready').length;
-
       $('statFiles').textContent = `${items.length} ไฟล์`;
       $('statPages').textContent = isLoading ? '...' : `${totalPages.toLocaleString()} หน้า`;
       $('statSize').textContent = formatBytes(totalBytes);
@@ -784,121 +941,58 @@
       const queueSection = $('queueSection');
       const actionDock = $('actionDock');
       const list = $('fileList');
-
       if (items.length === 0) {
         queueSection.classList.add('hidden');
         actionDock.classList.add('hidden');
         list.innerHTML = '';
         return;
       }
-
       queueSection.classList.remove('hidden');
-      if (currentTab === 'pdf') {
-        actionDock.classList.remove('hidden');
-      }
+      if (currentTab === 'pdf') actionDock.classList.remove('hidden');
       list.innerHTML = '';
 
       items.forEach((item, index) => {
         const isErr = item.status === 'error';
         const li = document.createElement('li');
         li.draggable = true;
-        li.dataset.index = index;
-        li.className = `file-item group glass-panel rounded-2xl border p-3 sm:px-4 flex items-center gap-3 select-none shadow-xs ${
-          isErr
-            ? 'border-rose-500/40 bg-rose-500/5'
-            : 'border-slate-200/80 dark:border-white/10 hover:border-indigo-500/50 dark:hover:border-indigo-400/40'
-        }`;
+        li.className = `file-item group glass-panel rounded-2xl border p-3 sm:px-4 flex items-center gap-3 select-none shadow-xs ${isErr ? 'border-rose-500/40 bg-rose-500/5' : 'border-slate-200/80 dark:border-white/10 hover:border-indigo-500/50'}`;
 
         const grip = document.createElement('div');
-        grip.className = 'cursor-grab active:cursor-grabbing text-slate-400 hover:text-indigo-500 dark:text-slate-500 dark:hover:text-indigo-400 p-1 shrink-0 transition-colors';
-        grip.title = 'ลากเพื่อย้ายลำดับ';
+        grip.className = 'cursor-grab active:cursor-grabbing text-slate-400 hover:text-indigo-500 p-1 shrink-0';
         grip.innerHTML = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M7 2a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 2zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 8zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 14zm6-8a2 2 0 1 0-.001-4.001A2 2 0 0 0 13 6zm0 2a2 2 0 1 0 .001 4.001A2 2 0 0 0 13 8zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 13 14z"/></svg>`;
 
         const badge = document.createElement('span');
-        badge.className = `w-6 h-6 rounded-lg font-mono text-xs font-bold flex items-center justify-center shrink-0 ${
-          isErr
-            ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
-            : 'bg-slate-200/80 dark:bg-white/10 text-slate-700 dark:text-slate-200 group-hover:bg-indigo-600 group-hover:text-white transition-colors'
-        }`;
+        badge.className = `w-6 h-6 rounded-lg font-mono text-xs font-bold flex items-center justify-center shrink-0 ${isErr ? 'bg-rose-500/15 text-rose-600' : 'bg-slate-200/80 dark:bg-white/10 text-slate-700 dark:text-slate-200 group-hover:bg-indigo-600 group-hover:text-white transition-colors'}`;
         badge.textContent = index + 1;
 
         const mainInfo = document.createElement('div');
         mainInfo.className = 'flex-1 min-w-0';
-
-        const titleRow = document.createElement('div');
-        titleRow.className = 'flex items-center gap-2';
-
-        const nameSpan = document.createElement('p');
-        nameSpan.className = `text-sm font-semibold truncate ${isErr ? 'text-rose-700 dark:text-rose-300' : 'text-slate-800 dark:text-slate-100'}`;
-        nameSpan.textContent = item.name;
-        nameSpan.title = item.name;
-        titleRow.appendChild(nameSpan);
-
-        const metaRow = document.createElement('div');
-        metaRow.className = 'flex flex-wrap items-center gap-1.5 mt-1';
-
-        const sizePill = `<span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 border border-slate-200/70 dark:border-white/5">${formatBytes(item.size)}</span>`;
-
-        let statusPill = '';
-        if (item.status === 'loading') {
-          statusPill = `<span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 animate-pulse">กำลังอ่านหน้า...</span>`;
-        } else if (isErr) {
-          statusPill = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/20">⚠ ${item.error}</span>`;
-        } else {
-          statusPill = `<span class="px-2 py-0.5 rounded-md font-mono text-[11px] font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">${item.pages} หน้า</span>`;
-        }
-
-        metaRow.innerHTML = sizePill + statusPill;
-        mainInfo.append(titleRow, metaRow);
+        const statusPill = item.status === 'loading'
+          ? `<span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 animate-pulse">กำลังอ่าน...</span>`
+          : isErr
+            ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-rose-500/15 text-rose-600 dark:text-rose-400">⚠ ${item.error}</span>`
+            : `<span class="px-2 py-0.5 rounded-md font-mono text-[11px] font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">${item.pages} หน้า</span>`;
+        mainInfo.innerHTML = `<p class="text-sm font-semibold truncate ${isErr ? 'text-rose-700 dark:text-rose-300' : 'text-slate-800 dark:text-slate-100'}" title="${item.name}">${item.name}</p><div class="flex flex-wrap items-center gap-1.5 mt-1"><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400">${formatBytes(item.size)}</span>${statusPill}</div>`;
 
         const controls = document.createElement('div');
         controls.className = 'flex items-center gap-1 shrink-0';
-
-        const makeBtn = (title, ariaLabel, svgPath, disabled, onClick, isDanger = false) => {
+        const makeBtn = (title, svg, disabled, onClick, isDanger = false) => {
           const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.title = title;
-          btn.setAttribute('aria-label', ariaLabel);
-          btn.disabled = disabled;
-          btn.className = `p-1.5 rounded-lg transition-colors disabled:opacity-25 disabled:pointer-events-none ${
-            isDanger
-              ? 'text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10'
-              : 'text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-white/10'
-          }`;
-          btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">${svgPath}</svg>`;
+          btn.type = 'button'; btn.title = title; btn.disabled = disabled;
+          btn.className = `p-1.5 rounded-lg transition-colors disabled:opacity-25 disabled:pointer-events-none ${isDanger ? 'text-slate-400 hover:text-rose-600 hover:bg-rose-500/10' : 'text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-white/10'}`;
+          btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">${svg}</svg>`;
           btn.onclick = onClick;
           return btn;
         };
-
         controls.append(
-          makeBtn('เลื่อนขึ้น', `เลื่อน ${item.name} ขึ้น`, '<path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>', index === 0, () => {
-            [items[index], items[index - 1]] = [items[index - 1], items[index]];
-            render();
-          }),
-          makeBtn('เลื่อนลง', `เลื่อน ${item.name} ลง`, '<path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>', index === items.length - 1, () => {
-            [items[index], items[index + 1]] = [items[index + 1], items[index]];
-            render();
-          }),
-          makeBtn('ลบออกจากรายการ', `ลบ ${item.name}`, '<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>', false, () => {
-            items.splice(index, 1);
-            render();
-          }, true)
+          makeBtn('เลื่อนขึ้น', '<path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>', index === 0, () => { [items[index], items[index - 1]] = [items[index - 1], items[index]]; render(); }),
+          makeBtn('เลื่อนลง', '<path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>', index === items.length - 1, () => { [items[index], items[index + 1]] = [items[index + 1], items[index]]; render(); }),
+          makeBtn('ลบ', '<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>', false, () => { items.splice(index, 1); render(); }, true)
         );
-
         li.append(grip, badge, mainInfo, controls);
 
-        li.addEventListener('dragstart', e => {
-          dragSrcIndex = index;
-          li.classList.add('dragging');
-          e.dataTransfer.effectAllowed = 'move';
-        });
-
-        li.addEventListener('dragend', () => {
-          li.classList.remove('dragging');
-          document.querySelectorAll('.file-item').forEach(el => el.classList.remove('drag-over-top', 'drag-over-bottom'));
-          dragSrcIndex = null;
-        });
-
+        li.addEventListener('dragstart', e => { dragSrcIndex = index; li.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
+        li.addEventListener('dragend', () => { li.classList.remove('dragging'); document.querySelectorAll('.file-item').forEach(el => el.classList.remove('drag-over-top', 'drag-over-bottom')); dragSrcIndex = null; });
         li.addEventListener('dragover', e => {
           e.preventDefault();
           if (dragSrcIndex === null || dragSrcIndex === index) return;
@@ -906,16 +1000,11 @@
           li.classList.remove('drag-over-top', 'drag-over-bottom');
           li.classList.add(e.clientY < mid ? 'drag-over-top' : 'drag-over-bottom');
         });
-
-        li.addEventListener('dragleave', () => {
-          li.classList.remove('drag-over-top', 'drag-over-bottom');
-        });
-
+        li.addEventListener('dragleave', () => li.classList.remove('drag-over-top', 'drag-over-bottom'));
         li.addEventListener('drop', e => {
           e.preventDefault();
           li.classList.remove('drag-over-top', 'drag-over-bottom');
           if (dragSrcIndex === null || dragSrcIndex === index) return;
-
           const insertAfter = e.clientY >= li.getBoundingClientRect().top + li.offsetHeight / 2;
           const [moved] = items.splice(dragSrcIndex, 1);
           let target = index;
@@ -924,197 +1013,453 @@
           items.splice(target, 0, moved);
           render();
         });
-
         list.appendChild(li);
       });
-
       updateStats();
     }
 
-    // ==========================================
-    // PDF Dropzone, Clipboard Paste & Toolbar Events
-    // ==========================================
-    const dropzone = $('dropzone');
-    const dropGlow = $('dropGlow');
-    const fileInput = $('fileInput');
-    const folderInput = $('folderInput');
-
-    dropzone.addEventListener('click', e => {
-      if (e.target.closest('button')) return;
-      fileInput.click();
-    });
-    dropzone.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        fileInput.click();
-      }
-    });
-
+    const dropzone = $('dropzone'), dropGlow = $('dropGlow'), fileInput = $('fileInput'), folderInput = $('folderInput');
+    dropzone.addEventListener('click', e => { if (!e.target.closest('button')) fileInput.click(); });
     $('btnPickFiles').addEventListener('click', () => fileInput.click());
     $('btnPickFolder').addEventListener('click', () => folderInput.click());
-
-    fileInput.addEventListener('change', () => {
-      if (fileInput.files.length) addFiles(fileInput.files);
-      fileInput.value = '';
-    });
-
-    folderInput.addEventListener('change', () => {
-      if (folderInput.files.length) addFiles(folderInput.files);
-      folderInput.value = '';
-    });
-
-    dropzone.addEventListener('dragover', e => {
-      e.preventDefault();
-      if (dragSrcIndex === null) {
-        dropzone.classList.add('border-indigo-500', 'scale-[1.01]');
-        dropGlow.classList.add('opacity-40');
-      }
-    });
-
-    dropzone.addEventListener('dragleave', () => {
-      dropzone.classList.remove('border-indigo-500', 'scale-[1.01]');
-      dropGlow.classList.remove('opacity-40');
-    });
-
-    dropzone.addEventListener('drop', e => {
-      e.preventDefault();
-      dropzone.classList.remove('border-indigo-500', 'scale-[1.01]');
-      dropGlow.classList.remove('opacity-40');
-      if (dragSrcIndex === null && e.dataTransfer.files.length) {
-        addFiles(e.dataTransfer.files);
-      }
-    });
-
-    window.addEventListener('paste', e => {
-      if (currentTab === 'pdf' && e.clipboardData && e.clipboardData.files && e.clipboardData.files.length > 0) {
-        e.preventDefault();
-        addFiles(e.clipboardData.files);
-      }
-    });
-
-    $('btnSortAsc').addEventListener('click', () => {
-      items.sort((a, b) => collator.compare(a.name, b.name));
-      render();
-    });
-
-    $('btnSortDesc').addEventListener('click', () => {
-      items.sort((a, b) => collator.compare(b.name, a.name));
-      render();
-    });
-
-    $('btnReverse').addEventListener('click', () => {
-      items.reverse();
-      render();
-    });
-
-    $('btnClear').addEventListener('click', () => {
-      items.length = 0;
-      render();
-    });
-
+    fileInput.addEventListener('change', () => { if (fileInput.files.length) addFiles(fileInput.files); fileInput.value = ''; });
+    folderInput.addEventListener('change', () => { if (folderInput.files.length) addFiles(folderInput.files); folderInput.value = ''; });
+    dropzone.addEventListener('dragover', e => { e.preventDefault(); if (dragSrcIndex === null) { dropzone.classList.add('border-indigo-500', 'scale-[1.01]'); dropGlow.classList.add('opacity-40'); } });
+    dropzone.addEventListener('dragleave', () => { dropzone.classList.remove('border-indigo-500', 'scale-[1.01]'); dropGlow.classList.remove('opacity-40'); });
+    dropzone.addEventListener('drop', e => { e.preventDefault(); dropzone.classList.remove('border-indigo-500', 'scale-[1.01]'); dropGlow.classList.remove('opacity-40'); if (dragSrcIndex === null && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+    $('btnSortAsc').addEventListener('click', () => { items.sort((a, b) => collator.compare(a.name, b.name)); render(); });
+    $('btnSortDesc').addEventListener('click', () => { items.sort((a, b) => collator.compare(b.name, a.name)); render(); });
+    $('btnReverse').addEventListener('click', () => { items.reverse(); render(); });
+    $('btnClear').addEventListener('click', () => { items.length = 0; render(); });
     $('btnTimestamp').addEventListener('click', () => {
       const base = ($('outputName').value.trim() || 'merged').replace(/\.pdf$/i, '').replace(/_\d{8}_\d{4}$/, '');
       $('outputName').value = `${base}_${getTimestampString()}`;
       showToast('เพิ่มวันที่และเวลาต่อท้ายชื่อไฟล์แล้ว', 'info');
     });
 
-    // ==========================================
-    // Merge PDF Core Action
-    // ==========================================
     $('btnMerge').addEventListener('click', async () => {
       const badItem = items.find(i => i.status === 'error');
-      if (badItem) {
-        showToast(`กรุณาลบไฟล์ที่มีปัญหา (${badItem.name}) ออกก่อนรวมไฟล์`, 'error');
-        return;
-      }
-
+      if (badItem) return showToast(`กรุณาลบไฟล์ที่มีปัญหา (${badItem.name}) ออกก่อนรวมไฟล์`, 'error');
       const readyItems = items.filter(i => i.status === 'ready');
-      if (readyItems.length === 0) return;
+      if (!readyItems.length) return;
 
-      const btn = $('btnMerge');
-      const progressWrap = $('progressWrap');
-      const progressFill = $('progressFill');
-      const progressText = $('progressText');
-      const progressPct = $('progressPct');
-
-      btn.disabled = true;
-      $('mergeIcon').classList.add('hidden');
-      $('mergeSpinner').classList.remove('hidden');
-      $('mergeBtnLabel').textContent = 'กำลังรวมไฟล์...';
-      progressWrap.classList.remove('hidden');
+      const btn = $('btnMerge'), progressWrap = $('progressWrap'), progressFill = $('progressFill'), progressText = $('progressText'), progressPct = $('progressPct');
+      btn.disabled = true; $('mergeIcon').classList.add('hidden'); $('mergeSpinner').classList.remove('hidden'); $('mergeBtnLabel').textContent = 'กำลังรวมไฟล์...'; progressWrap.classList.remove('hidden');
 
       try {
         const mergedPdf = await PDFLib.PDFDocument.create();
         let totalPages = 0;
-
         for (let i = 0; i < readyItems.length; i++) {
           const item = readyItems[i];
           const pct = Math.round((i / readyItems.length) * 90);
-          progressFill.style.width = `${pct}%`;
-          progressPct.textContent = `${pct}%`;
+          progressFill.style.width = `${pct}%`; progressPct.textContent = `${pct}%`;
           progressText.textContent = `กำลังรวม (${i + 1}/${readyItems.length}): ${item.name}`;
-
           await new Promise(r => setTimeout(r, 15));
-
-          let srcDoc;
-          try {
-            const buf = await item.file.arrayBuffer();
-            srcDoc = await PDFLib.PDFDocument.load(buf);
-          } catch (e) {
-            throw new Error(`ไม่สามารถเปิดไฟล์ "${item.name}" ได้ (อาจติดรหัสผ่านหรือเสียหาย)`);
-          }
-
+          const buf = await item.file.arrayBuffer();
+          const srcDoc = await PDFLib.PDFDocument.load(buf);
           const copied = await mergedPdf.copyPages(srcDoc, srcDoc.getPageIndices());
           copied.forEach(page => mergedPdf.addPage(page));
           totalPages += copied.length;
         }
-
-        progressFill.style.width = '96%';
-        progressPct.textContent = '96%';
-        progressText.textContent = 'กำลังสร้างเอกสาร PDF...';
-        await new Promise(r => setTimeout(r, 20));
-
+        progressFill.style.width = '96%'; progressPct.textContent = '96%'; progressText.textContent = 'กำลังสร้างเอกสาร PDF...';
         const pdfBytes = await mergedPdf.save();
-
-        let baseName = ($('outputName').value.trim() || 'merged').replace(/\.pdf$/i, '');
-        const finalName = `${baseName}.pdf`;
-
-        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = finalName;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 10000);
-
-        progressFill.style.width = '100%';
-        progressPct.textContent = '100%';
-        progressText.textContent = 'เสร็จสมบูรณ์!';
-
+        const finalName = `${($('outputName').value.trim() || 'merged').replace(/\.pdf$/i, '')}.pdf`;
+        triggerDownload(new Blob([pdfBytes], { type: 'application/pdf' }), finalName);
+        progressFill.style.width = '100%'; progressPct.textContent = '100%'; progressText.textContent = 'เสร็จสมบูรณ์!';
         showToast(`รวมสำเร็จ ${readyItems.length} ไฟล์ (${totalPages.toLocaleString()} หน้า) บันทึกเป็น "${finalName}" แล้ว`, 'success');
       } catch (err) {
         showToast(err.message || 'เกิดข้อผิดพลาดระหว่างการรวมไฟล์', 'error');
       } finally {
-        btn.disabled = false;
-        $('mergeIcon').classList.remove('hidden');
-        $('mergeSpinner').classList.add('hidden');
-        $('mergeBtnLabel').textContent = 'รวมและดาวน์โหลด PDF';
-        setTimeout(() => {
-          progressWrap.classList.add('hidden');
-          progressFill.style.width = '0%';
-        }, 1200);
+        btn.disabled = false; $('mergeIcon').classList.remove('hidden'); $('mergeSpinner').classList.add('hidden'); $('mergeBtnLabel').textContent = 'รวมและดาวน์โหลด PDF';
+        setTimeout(() => { progressWrap.classList.add('hidden'); progressFill.style.width = '0%'; }, 1200);
       }
     });
 
     // ==========================================
-    // TAB 2: QR CODE GENERATOR LOGIC
+    // TAB 2.1: IMAGE COMPRESS, RESIZE & CONVERT
     // ==========================================
-    function encodeUtf8ForQr(str) {
-      // Ensures Thai & Unicode characters encode cleanly in QRious
-      return unescape(encodeURIComponent(str));
+    async function processCompItem(item) {
+      const format = $('compFormat').value;
+      const maxW = parseInt($('compMaxWidth').value, 10) || 0;
+      const quality = (parseInt($('compQuality').value, 10) || 80) / 100;
+
+      const img = item.img;
+      let targetW = img.naturalWidth;
+      let targetH = img.naturalHeight;
+
+      if (maxW > 0 && targetW > maxW) {
+        const ratio = maxW / targetW;
+        targetW = maxW;
+        targetH = Math.round(targetH * ratio);
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+
+      if (format === 'image/jpeg') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, targetW, targetH);
+      }
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, format, format === 'image/png' ? undefined : quality));
+      const ext = format === 'image/webp' ? 'webp' : format === 'image/jpeg' ? 'jpg' : 'png';
+      const baseName = item.name.replace(/\.[^.]+$/, '');
+
+      item.outBlob = blob;
+      item.outSize = blob.size;
+      item.outW = targetW;
+      item.outH = targetH;
+      item.outName = `${baseName}.${ext}`;
     }
+
+    async function reprocessAllComp() {
+      const isPng = $('compFormat').value === 'image/png';
+      $('compQuality').disabled = isPng;
+      $('compPngNote').classList.toggle('hidden', !isPng);
+      $('compQualityVal').textContent = isPng ? 'Lossless' : `${$('compQuality').value}%`;
+
+      if (!compItems.length) return;
+      for (const item of compItems) {
+        await processCompItem(item);
+      }
+      renderCompList();
+    }
+
+    async function addCompFiles(fileList) {
+      const imgs = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+      if (!imgs.length) return showToast('กรุณาเลือกเฉพาะไฟล์รูปภาพ (JPG, PNG, WebP)', 'error');
+
+      for (const file of imgs) {
+        try {
+          const img = await loadImageFromFile(file);
+          const thumbUrl = URL.createObjectURL(file);
+          const item = { id: nextId++, file, img, thumbUrl, name: file.name, size: file.size, outBlob: null, outSize: 0, outW: 0, outH: 0, outName: '' };
+          await processCompItem(item);
+          compItems.push(item);
+        } catch (e) {
+          showToast(`ไม่สามารถอ่านไฟล์ ${file.name} ได้`, 'error');
+        }
+      }
+      renderCompList();
+    }
+
+    function renderCompList() {
+      const sec = $('compResultSection');
+      const list = $('compList');
+      if (!compItems.length) {
+        sec.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+      sec.classList.remove('hidden');
+      list.innerHTML = '';
+
+      let totalOrig = 0, totalNew = 0;
+      compItems.forEach((item, idx) => {
+        totalOrig += item.size;
+        totalNew += item.outSize;
+        const diffPct = Math.round(((item.size - item.outSize) / item.size) * 100);
+        const savedClass = diffPct >= 0
+          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+          : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20';
+
+        const li = document.createElement('li');
+        li.className = 'glass-panel rounded-2xl border border-slate-200/80 dark:border-white/10 p-3 flex items-center gap-3 shadow-xs';
+        li.innerHTML = `
+          <img src="${item.thumbUrl}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 dark:border-white/10 shrink-0 bg-slate-100">
+          <div class="flex-1 min-w-0">
+            <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 truncate" title="${item.outName}">${item.outName}</p>
+            <div class="flex flex-wrap items-center gap-1.5 mt-1">
+              <span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-slate-100 dark:bg-white/5 text-slate-500">${formatBytes(item.size)} → <strong class="text-slate-900 dark:text-white">${formatBytes(item.outSize)}</strong></span>
+              <span class="px-2 py-0.5 rounded-md font-mono text-[11px] border ${savedClass}">${diffPct >= 0 ? `-${diffPct}%` : `+${Math.abs(diffPct)}%`}</span>
+              <span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">${item.outW}×${item.outH}</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-dl="${idx}" title="ดาวน์โหลดภาพนี้" class="p-2 rounded-xl bg-indigo-500/10 hover:bg-indigo-600 text-indigo-600 hover:text-white transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            </button>
+            <button type="button" data-del="${idx}" title="ลบ" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-500/10 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        `;
+        li.querySelector(`[data-dl="${idx}"]`).onclick = () => triggerDownload(item.outBlob, item.outName);
+        li.querySelector(`[data-del="${idx}"]`).onclick = () => { URL.revokeObjectURL(item.thumbUrl); compItems.splice(idx, 1); renderCompList(); };
+        list.appendChild(li);
+      });
+
+      const totalSaved = Math.round(((totalOrig - totalNew) / totalOrig) * 100);
+      $('compSummaryBadge').textContent = totalSaved >= 0 ? `ประหยัดพื้นที่ ${totalSaved}%` : `ขนาดเพิ่ม ${Math.abs(totalSaved)}%`;
+      $('compSummaryText').textContent = `${compItems.length} รูป (${formatBytes(totalOrig)} → ${formatBytes(totalNew)})`;
+      $('btnCompDownloadLabel').textContent = compItems.length > 1 ? `ดาวน์โหลดทั้งหมด (${compItems.length} ไฟล์ ZIP)` : 'ดาวน์โหลดไฟล์';
+    }
+
+    const compDropzone = $('compDropzone'), compFileInput = $('compFileInput');
+    compDropzone.addEventListener('click', () => compFileInput.click());
+    compFileInput.addEventListener('change', () => { if (compFileInput.files.length) addCompFiles(compFileInput.files); compFileInput.value = ''; });
+    compDropzone.addEventListener('dragover', e => { e.preventDefault(); compDropzone.classList.add('border-indigo-500'); });
+    compDropzone.addEventListener('dragleave', () => compDropzone.classList.remove('border-indigo-500'));
+    compDropzone.addEventListener('drop', e => { e.preventDefault(); compDropzone.classList.remove('border-indigo-500'); if (e.dataTransfer.files.length) addCompFiles(e.dataTransfer.files); });
+
+    $('compFormat').addEventListener('change', reprocessAllComp);
+    $('compMaxWidth').addEventListener('change', reprocessAllComp);
+    $('compQuality').addEventListener('input', reprocessAllComp);
+    $('btnCompClear').addEventListener('click', () => { compItems.forEach(i => URL.revokeObjectURL(i.thumbUrl)); compItems.length = 0; renderCompList(); });
+
+    $('btnCompDownloadAll').addEventListener('click', async () => {
+      if (!compItems.length) return;
+      if (compItems.length === 1) {
+        triggerDownload(compItems[0].outBlob, compItems[0].outName);
+        return showToast(`บันทึกภาพ "${compItems[0].outName}" แล้ว`, 'success');
+      }
+      const zip = new JSZip();
+      compItems.forEach(item => zip.file(item.outName, item.outBlob));
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      const zipName = `optimized_images_${getTimestampString()}.zip`;
+      triggerDownload(zipBlob, zipName);
+      showToast(`ดาวน์โหลด ${compItems.length} รูปภาพในไฟล์ "${zipName}" แล้ว`, 'success');
+    });
+
+    // ==========================================
+    // TAB 2.2: IMAGES TO PDF
+    // ==========================================
+    async function addI2pFiles(fileList) {
+      const imgs = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+      if (!imgs.length) return showToast('กรุณาเลือกเฉพาะไฟล์รูปภาพ', 'error');
+
+      for (const file of imgs) {
+        try {
+          const img = await loadImageFromFile(file);
+          const thumbUrl = URL.createObjectURL(file);
+          i2pItems.push({ id: nextId++, file, img, thumbUrl, name: file.name, w: img.naturalWidth, h: img.naturalHeight });
+        } catch (e) {
+          showToast(`ไม่สามารถโหลดภาพ ${file.name} ได้`, 'error');
+        }
+      }
+      renderI2pList();
+    }
+
+    function renderI2pList() {
+      const sec = $('i2pWorkSection'), list = $('i2pList');
+      if (!i2pItems.length) { sec.classList.add('hidden'); list.innerHTML = ''; return; }
+      sec.classList.remove('hidden');
+      list.innerHTML = '';
+      $('btnI2pLabel').textContent = `สร้าง PDF (${i2pItems.length} หน้า)`;
+
+      i2pItems.forEach((item, idx) => {
+        const li = document.createElement('li');
+        li.className = 'glass-panel rounded-2xl border border-slate-200/80 dark:border-white/10 p-3 flex items-center gap-3 shadow-xs';
+        li.innerHTML = `
+          <span class="w-6 h-6 rounded-lg font-mono text-xs font-bold bg-slate-200/80 dark:bg-white/10 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">${idx + 1}</span>
+          <img src="${item.thumbUrl}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 dark:border-white/10 shrink-0">
+          <div class="flex-1 min-w-0">
+            <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">${item.name}</p>
+            <p class="font-mono text-[11px] text-slate-500 mt-0.5">${item.w} × ${item.h} px</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-up="${idx}" ${idx === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-25"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg></button>
+            <button type="button" data-down="${idx}" ${idx === i2pItems.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-25"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></button>
+            <button type="button" data-del="${idx}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-500/10"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
+          </div>
+        `;
+        li.querySelector(`[data-up="${idx}"]`).onclick = () => { [i2pItems[idx], i2pItems[idx - 1]] = [i2pItems[idx - 1], i2pItems[idx]]; renderI2pList(); };
+        li.querySelector(`[data-down="${idx}"]`).onclick = () => { [i2pItems[idx], i2pItems[idx + 1]] = [i2pItems[idx + 1], i2pItems[idx]]; renderI2pList(); };
+        li.querySelector(`[data-del="${idx}"]`).onclick = () => { URL.revokeObjectURL(item.thumbUrl); i2pItems.splice(idx, 1); renderI2pList(); };
+        list.appendChild(li);
+      });
+    }
+
+    const i2pDropzone = $('i2pDropzone'), i2pFileInput = $('i2pFileInput');
+    i2pDropzone.addEventListener('click', () => i2pFileInput.click());
+    i2pFileInput.addEventListener('change', () => { if (i2pFileInput.files.length) addI2pFiles(i2pFileInput.files); i2pFileInput.value = ''; });
+    i2pDropzone.addEventListener('dragover', e => { e.preventDefault(); i2pDropzone.classList.add('border-indigo-500'); });
+    i2pDropzone.addEventListener('dragleave', () => i2pDropzone.classList.remove('border-indigo-500'));
+    i2pDropzone.addEventListener('drop', e => { e.preventDefault(); i2pDropzone.classList.remove('border-indigo-500'); if (e.dataTransfer.files.length) addI2pFiles(e.dataTransfer.files); });
+    $('btnI2pSort').addEventListener('click', () => { i2pItems.sort((a, b) => collator.compare(a.name, b.name)); renderI2pList(); });
+    $('btnI2pClear').addEventListener('click', () => { i2pItems.forEach(i => URL.revokeObjectURL(i.thumbUrl)); i2pItems.length = 0; renderI2pList(); });
+
+    $('btnI2pExport').addEventListener('click', async () => {
+      if (!i2pItems.length) return;
+      const btn = $('btnI2pExport');
+      btn.disabled = true;
+      $('btnI2pLabel').textContent = 'กำลังสร้าง PDF...';
+      try {
+        const pdfDoc = await PDFLib.PDFDocument.create();
+        const mode = $('i2pPageSize').value;
+        const margin = parseInt($('i2pMargin').value, 10) || 0;
+
+        for (const item of i2pItems) {
+          // Convert any image (including WebP) via Canvas to clean JPEG bytes for pdf-lib compatibility
+          const c = document.createElement('canvas');
+          c.width = item.w; c.height = item.h;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(item.img, 0, 0);
+          const jpgBlob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+          const jpgBytes = await jpgBlob.arrayBuffer();
+          const embedded = await pdfDoc.embedJpg(jpgBytes);
+
+          let pageW, pageH;
+          if (mode === 'a4-p') { pageW = 595.28; pageH = 841.89; }
+          else if (mode === 'a4-l') { pageW = 841.89; pageH = 595.28; }
+          else { pageW = item.w + margin * 2; pageH = item.h + margin * 2; }
+
+          const page = pdfDoc.addPage([pageW, pageH]);
+          const availW = pageW - margin * 2;
+          const availH = pageH - margin * 2;
+          const scale = Math.min(availW / item.w, availH / item.h);
+          const drawW = item.w * scale;
+          const drawH = item.h * scale;
+          page.drawImage(embedded, {
+            x: (pageW - drawW) / 2,
+            y: (pageH - drawH) / 2,
+            width: drawW,
+            height: drawH
+          });
+        }
+
+        const pdfBytes = await pdfDoc.save();
+        const finalName = `${($('i2pOutName').value.trim() || 'images_to_pdf').replace(/\.pdf$/i, '')}.pdf`;
+        triggerDownload(new Blob([pdfBytes], { type: 'application/pdf' }), finalName);
+        showToast(`สร้าง PDF จากรูปภาพ ${i2pItems.length} หน้า บันทึกเป็น "${finalName}" แล้ว`, 'success');
+      } catch (err) {
+        showToast('เกิดข้อผิดพลาดในการสร้าง PDF จากรูปภาพ', 'error');
+      } finally {
+        btn.disabled = false;
+        $('btnI2pLabel').textContent = `สร้าง PDF (${i2pItems.length} หน้า)`;
+      }
+    });
+
+    // ==========================================
+    // TAB 2.3: SIGNATURE EXTRACTOR / WHITE BG REMOVER
+    // ==========================================
+    async function loadSigFile(file) {
+      if (!file || !file.type.startsWith('image/')) return showToast('กรุณาเลือกไฟล์รูปภาพ', 'error');
+      try {
+        sigSourceImg = await loadImageFromFile(file);
+        $('sigEmptyHint').classList.add('hidden');
+        $('sigCanvas').classList.remove('hidden');
+        $('btnSigDownload').disabled = false;
+        $('btnSigCopy').disabled = false;
+        renderSignature();
+        showToast('โหลดภาพสำเร็จ ปรับสไลเดอร์เพื่อความคมชัดของเส้นได้ทันที', 'success');
+      } catch (e) {
+        showToast('ไม่สามารถเปิดไฟล์ภาพนี้ได้', 'error');
+      }
+    }
+
+    function renderSignature() {
+      if (!sigSourceImg) return;
+      const threshold = parseInt($('sigThreshold').value, 10);
+      const inkMode = $('sigInkMode').value;
+      const autoCrop = $('sigAutoCrop').checked;
+      $('sigThresholdVal').textContent = threshold;
+
+      const w = sigSourceImg.naturalWidth;
+      const h = sigSourceImg.naturalHeight;
+      const temp = document.createElement('canvas');
+      temp.width = w; temp.height = h;
+      const tCtx = temp.getContext('2d', { willReadFrequently: true });
+      tCtx.drawImage(sigSourceImg, 0, 0);
+
+      const imgData = tCtx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+
+      let minX = w, minY = h, maxX = 0, maxY = 0;
+      const feather = 25; // Soft anti-alias edge
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+          if (a === 0) continue;
+
+          // Perceived luminance
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+
+          if (lum >= threshold) {
+            data[i + 3] = 0;
+          } else {
+            // Smooth alpha falloff near threshold
+            if (lum > threshold - feather) {
+              const alphaRatio = (threshold - lum) / feather;
+              data[i + 3] = Math.round(a * alphaRatio);
+            }
+            // Optional ink recoloring
+            if (inkMode === 'blue') {
+              data[i] = 24; data[i + 1] = 56; data[i + 2] = 148;
+            } else if (inkMode === 'black') {
+              data[i] = 15; data[i + 1] = 23; data[i + 2] = 42;
+            }
+
+            if (data[i + 3] > 15) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+      }
+      tCtx.putImageData(imgData, 0, 0);
+
+      const outCanvas = $('sigCanvas');
+      if (autoCrop && maxX > minX && maxY > minY) {
+        const pad = 12;
+        const cw = (maxX - minX + 1) + pad * 2;
+        const ch = (maxY - minY + 1) + pad * 2;
+        outCanvas.width = cw;
+        outCanvas.height = ch;
+        const oCtx = outCanvas.getContext('2d');
+        oCtx.clearRect(0, 0, cw, ch);
+        oCtx.drawImage(temp, minX, minY, maxX - minX + 1, maxY - minY + 1, pad, pad, maxX - minX + 1, maxY - minY + 1);
+      } else {
+        outCanvas.width = w;
+        outCanvas.height = h;
+        const oCtx = outCanvas.getContext('2d');
+        oCtx.clearRect(0, 0, w, h);
+        oCtx.drawImage(temp, 0, 0);
+      }
+
+      $('sigDimInfo').textContent = `${outCanvas.width} × ${outCanvas.height} px (PNG)`;
+    }
+
+    $('btnSigPick').addEventListener('click', () => $('sigFileInput').click());
+    $('sigFileInput').addEventListener('change', e => { if (e.target.files[0]) loadSigFile(e.target.files[0]); e.target.value = ''; });
+    $('sigThreshold').addEventListener('input', renderSignature);
+    $('sigInkMode').addEventListener('change', renderSignature);
+    $('sigAutoCrop').addEventListener('change', renderSignature);
+
+    $('btnSigDownload').addEventListener('click', () => {
+      if (!sigSourceImg) return;
+      $('sigCanvas').toBlob(blob => {
+        const name = `signature_${getTimestampString()}.png`;
+        triggerDownload(blob, name);
+        showToast(`บันทึกภาพโปร่งใส "${name}" แล้ว`, 'success');
+      }, 'image/png');
+    });
+
+    $('btnSigCopy').addEventListener('click', () => {
+      if (!sigSourceImg) return;
+      $('sigCanvas').toBlob(async blob => {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          showToast('คัดลอกภาพโปร่งใสลงคลิปบอร์ดแล้ว (กด Ctrl+V วางใน Word/PDF ได้ทันที)', 'success');
+        } catch (err) {
+          showToast('เบราว์เซอร์ไม่รองรับการคัดลอกอัตโนมัติ กรุณากดดาวน์โหลดแทน', 'error');
+        }
+      }, 'image/png');
+    });
+
+    // ==========================================
+    // TAB 3: QR CODE GENERATOR LOGIC
+    // ==========================================
+    function encodeUtf8ForQr(str) { return unescape(encodeURIComponent(str)); }
 
     function renderQrCode() {
       const rawText = $('qrInput').value;
@@ -1130,20 +1475,11 @@
       $('qrBadgeInfo').textContent = `${size}px • ECC ${ecc}`;
 
       const canvas = $('qrCanvas');
-      const padding = Math.round(size * 0.06); // Quiet zone border
+      const padding = Math.round(size * 0.06);
 
       try {
-        new QRious({
-          element: canvas,
-          value: encodeUtf8ForQr(text),
-          size: size,
-          padding: padding,
-          level: ecc,
-          foreground: fg,
-          background: bg
-        });
+        new QRious({ element: canvas, value: encodeUtf8ForQr(text), size, padding, level: ecc, foreground: fg, background: bg });
 
-        // Draw Center Logo if uploaded
         if (qrLogoImage) {
           const ctx = canvas.getContext('2d');
           const logoBoxSize = Math.round(size * 0.22);
@@ -1152,19 +1488,15 @@
           const pad = Math.round(logoBoxSize * 0.14);
           const radius = Math.round(logoBoxSize * 0.22);
 
-          // Rounded background plate behind logo
           ctx.save();
           ctx.fillStyle = bg;
           ctx.beginPath();
           ctx.roundRect(x - pad, y - pad, logoBoxSize + pad * 2, logoBoxSize + pad * 2, radius);
           ctx.fill();
-
-          // Subtle border around logo plate
           ctx.strokeStyle = fg + '26';
           ctx.lineWidth = Math.max(2, Math.round(size * 0.004));
           ctx.stroke();
 
-          // Clip & draw logo image maintaining aspect ratio
           ctx.beginPath();
           ctx.roundRect(x, y, logoBoxSize, logoBoxSize, Math.round(radius * 0.75));
           ctx.clip();
@@ -1172,9 +1504,7 @@
           const ratio = Math.min(logoBoxSize / qrLogoImage.width, logoBoxSize / qrLogoImage.height);
           const drawW = qrLogoImage.width * ratio;
           const drawH = qrLogoImage.height * ratio;
-          const drawX = x + (logoBoxSize - drawW) / 2;
-          const drawY = y + (logoBoxSize - drawH) / 2;
-          ctx.drawImage(qrLogoImage, drawX, drawY, drawW, drawH);
+          ctx.drawImage(qrLogoImage, x + (logoBoxSize - drawW) / 2, y + (logoBoxSize - drawH) / 2, drawW, drawH);
           ctx.restore();
         }
       } catch (err) {
@@ -1182,37 +1512,18 @@
       }
     }
 
-    // Live QR Input & Styling Listeners
     $('qrInput').addEventListener('input', renderQrCode);
     $('qrFgColor').addEventListener('input', renderQrCode);
     $('qrBgColor').addEventListener('input', renderQrCode);
     $('qrSize').addEventListener('change', renderQrCode);
     $('qrEcc').addEventListener('change', renderQrCode);
-
-    $('btnQrClear').addEventListener('click', () => {
-      $('qrInput').value = '';
-      $('qrInput').focus();
-      renderQrCode();
-    });
-
-    document.querySelectorAll('.qr-preset').forEach(btn => {
-      btn.addEventListener('click', () => {
-        $('qrInput').value = btn.dataset.qrPreset;
-        $('qrInput').focus();
-        renderQrCode();
-      });
-    });
-
+    $('btnQrClear').addEventListener('click', () => { $('qrInput').value = ''; $('qrInput').focus(); renderQrCode(); });
+    document.querySelectorAll('.qr-preset').forEach(btn => btn.addEventListener('click', () => { $('qrInput').value = btn.dataset.qrPreset; $('qrInput').focus(); renderQrCode(); }));
     $('btnQrResetStyle').addEventListener('click', () => {
-      $('qrFgColor').value = '#0f172a';
-      $('qrBgColor').value = '#ffffff';
-      $('qrSize').value = '512';
-      $('qrEcc').value = qrLogoImage ? 'H' : 'M';
-      renderQrCode();
-      showToast('รีเซ็ตรูปแบบ QR Code เป็นค่าเริ่มต้นแล้ว', 'info');
+      $('qrFgColor').value = '#0f172a'; $('qrBgColor').value = '#ffffff'; $('qrSize').value = '512'; $('qrEcc').value = qrLogoImage ? 'H' : 'M';
+      renderQrCode(); showToast('รีเซ็ตรูปแบบ QR Code เป็นค่าเริ่มต้นแล้ว', 'info');
     });
 
-    // Center Logo Upload & Removal
     $('btnPickQrLogo').addEventListener('click', () => $('qrLogoInput').click());
     $('qrLogoInput').addEventListener('change', e => {
       const file = e.target.files[0];
@@ -1226,7 +1537,7 @@
           $('qrLogoThumb').classList.remove('hidden');
           $('qrLogoPlaceholderIcon').classList.add('hidden');
           $('btnRemoveQrLogo').classList.remove('hidden');
-          $('qrEcc').value = 'H'; // Automatically boost ECC to High for scan reliability
+          $('qrEcc').value = 'H';
           renderQrCode();
           showToast('เพิ่มโลโก้ตรงกลาง QR Code แล้ว (ปรับ ECC เป็น H อัตโนมัติ)', 'success');
         };
@@ -1237,69 +1548,36 @@
     });
 
     $('btnRemoveQrLogo').addEventListener('click', () => {
-      qrLogoImage = null;
-      $('qrLogoThumb').src = '';
-      $('qrLogoThumb').classList.add('hidden');
-      $('qrLogoPlaceholderIcon').classList.remove('hidden');
-      $('btnRemoveQrLogo').classList.add('hidden');
-      renderQrCode();
-      showToast('ลบโลโก้ออกจาก QR Code แล้ว', 'info');
+      qrLogoImage = null; $('qrLogoThumb').src = ''; $('qrLogoThumb').classList.add('hidden'); $('qrLogoPlaceholderIcon').classList.remove('hidden'); $('btnRemoveQrLogo').classList.add('hidden');
+      renderQrCode(); showToast('ลบโลโก้ออกจาก QR Code แล้ว', 'info');
     });
 
-    // Timestamp for QR Filename
     $('btnQrTimestamp').addEventListener('click', () => {
       const base = ($('qrOutputName').value.trim() || 'qrcode').replace(/\.png$/i, '').replace(/_\d{8}_\d{4}$/, '');
       $('qrOutputName').value = `${base}_${getTimestampString()}`;
       showToast('เพิ่มวันที่และเวลาต่อท้ายชื่อไฟล์แล้ว', 'info');
     });
 
-    // Download QR Code PNG
     $('btnQrDownload').addEventListener('click', () => {
-      if (!$('qrInput').value.trim()) {
-        showToast('กรุณากรอกลิงก์หรือข้อความก่อนดาวน์โหลด QR Code', 'error');
-        $('qrInput').focus();
-        return;
-      }
+      if (!$('qrInput').value.trim()) return showToast('กรุณากรอกลิงก์หรือข้อความก่อนดาวน์โหลด', 'error');
       renderQrCode();
-      const canvas = $('qrCanvas');
-      let baseName = ($('qrOutputName').value.trim() || 'qrcode').replace(/\.png$/i, '');
-      const finalName = `${baseName}.png`;
-
-      canvas.toBlob(blob => {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = finalName;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 10000);
-        showToast(`บันทึกภาพ QR Code เป็น "${finalName}" แล้ว`, 'success');
-      }, 'image/png');
+      const finalName = `${($('qrOutputName').value.trim() || 'qrcode').replace(/\.png$/i, '')}.png`;
+      $('qrCanvas').toBlob(blob => { triggerDownload(blob, finalName); showToast(`บันทึกภาพ QR Code เป็น "${finalName}" แล้ว`, 'success'); }, 'image/png');
     });
 
-    // Copy QR Code Image to Clipboard
     $('btnQrCopy').addEventListener('click', () => {
-      if (!$('qrInput').value.trim()) {
-        showToast('กรุณากรอกลิงก์หรือข้อความก่อนคัดลอกรูปภาพ', 'error');
-        $('qrInput').focus();
-        return;
-      }
+      if (!$('qrInput').value.trim()) return showToast('กรุณากรอกลิงก์หรือข้อความก่อนคัดลอก', 'error');
       renderQrCode();
-      const canvas = $('qrCanvas');
-      canvas.toBlob(async blob => {
+      $('qrCanvas').toBlob(async blob => {
         try {
-          await navigator.clipboard.write([
-            new ClipboardItem({ 'image/png': blob })
-          ]);
-          showToast('คัดลอกรูปภาพ QR Code ลงคลิปบอร์ดแล้ว (กด Ctrl+V เพื่อวางได้ทันที)', 'success');
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          showToast('คัดลอกรูปภาพ QR Code ลงคลิปบอร์ดแล้ว', 'success');
         } catch (err) {
-          showToast('เบราว์เซอร์ไม่รองรับการคัดลอกรูปภาพอัตโนมัติ กรุณากดดาวน์โหลดแทน', 'error');
+          showToast('เบราว์เซอร์ไม่รองรับการคัดลอกอัตโนมัติ กรุณากดดาวน์โหลดแทน', 'error');
         }
       }, 'image/png');
     });
 
-    // Initial QR Render
     renderQrCode();
   </script>
 </body>
